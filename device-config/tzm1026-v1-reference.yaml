@@ -1,0 +1,496 @@
+# REFERENCE ONLY - derived from the production TZM1026-V1 device YAML.
+# User reports the production configuration was flashed and functional
+# (Wave 5C hardware check). This reference copy has NOT been independently
+# validated or compiled from this package layout.
+# Differences vs the production file (and nothing else):
+#   1. Hard-coded passwords replaced by !secret references (no secrets in this package).
+#      Required secrets: wifi_ssid, wifi_password, api_encryption_key,
+#      ota_password, ap_password.
+#   2. external_components.path points at ../esphome/components relative to
+#      THIS package layout. Adjust it to the components/ dir YOUR ESPHome
+#      config actually uses before compiling.
+# Board, framework, UART, GPIO, automations and sensor parameters are
+# unchanged. Do NOT flash firmware until a build from these sources
+# succeeds and its artifact has been inspected.
+esphome:
+  name: tzm1026-v1
+  friendly_name: TZM1026 - V1
+
+substitutions:
+  # Module cảm biến vân tay
+  # Chân 1&3: 3.3V
+  # Chân 6: GND
+  RX: "4"          # Chân 5
+  TX: "5"          # Chân 4
+  TOUCH: "3"       # Chân 2
+  ROLLER_DOOR: "6" # cửa cuốn
+  
+  # Buzzer
+  # Vcc: 3.3V-5V
+  BUZZER: "10"
+  
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+logger:
+  level: INFO
+  baud_rate: 0
+  
+api:
+  encryption:
+    key: !secret api_encryption_key
+  reboot_timeout: 10min
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  output_power: 17dB
+  fast_connect: true
+  power_save_mode: NONE
+  reboot_timeout: 15min
+  ap:
+    ssid: TZM1026-V1
+    password: !secret ap_password
+
+# BỔ SUNG: Khai báo biến global để lưu trạng thái boot time
+globals:
+  - id: boot_time_recorded
+    type: bool
+    initial_value: 'false'
+
+  # --- Bổ sung cho lockout chống dò vân tay ---
+  - id: fp_fail_count
+    type: int
+    initial_value: '0'
+  - id: fp_window_start_ms
+    type: uint32_t
+    initial_value: '0'
+  - id: fp_lockout_active
+    type: bool
+    initial_value: 'false'
+  - id: fp_just_locked
+    type: bool
+    initial_value: 'false'
+    
+time:
+  - platform: homeassistant
+    id: ha_time
+    on_time_sync:
+      then:
+        - if:
+            condition:
+              lambda: 'return !id(boot_time_recorded);'
+            then:
+              - lambda: |-
+                  auto now = id(ha_time).now();
+                  if (now.is_valid()) {
+                    char buffer[20];
+                    snprintf(buffer, sizeof(buffer),
+                             "%02d:%02d %02d/%02d",
+                             now.hour,
+                             now.minute,
+                             now.day_of_month,
+                             now.month);
+                    id(last_boot).publish_state(buffer);
+                    id(boot_time_recorded) = true;
+                  }
+
+external_components:
+  - source:
+      type: local
+      path: ../esphome/components
+    components: [tzm1026]
+      
+uart:
+  id: uart_tzm1026
+  tx_pin: ${TX}
+  rx_pin: ${RX}
+  baud_rate: 115200
+  rx_buffer_size: 256
+
+tzm1026:
+  id: fingerprint
+  uart_id: uart_tzm1026
+  touch_pin:
+    number: ${TOUCH}
+    mode:
+      input: true
+      pulldown: true
+  auto_match: true
+  touch_active_high: true
+  default_baud_rate: 115200
+  handshake_timeout: 1s
+  response_timeout: 8s
+
+  on_match:
+    - script.execute: beep_match
+    - lambda: 'id(fp_fail_count) = 0;'
+  #  - logger.log:
+  #      format: "TM1026 MATCH - ID=%u"
+  #      args: [id]
+    - homeassistant.event:
+        event: esphome.fingerprint_matched
+        data_template:
+          finger_id: '{{ finger_id_val }}'
+        variables:
+          finger_id_val: !lambda 'return id;'
+
+  on_no_match:
+    - homeassistant.event:
+        event: esphome.fingerprint_no_match
+    - lambda: |-
+        id(fp_just_locked) = false;
+        if (id(fp_lockout_active)) return;
+        uint32_t now = millis();
+        uint32_t window_ms = (uint32_t)(id(fp_window_seconds).state * 1000);
+        if (id(fp_fail_count) == 0 || (now - id(fp_window_start_ms)) > window_ms) {
+          id(fp_fail_count) = 1;
+          id(fp_window_start_ms) = now;
+        } else {
+          id(fp_fail_count) += 1;
+        }
+        if (id(fp_fail_count) >= (int) id(fp_threshold).state) {
+          id(fp_lockout_active) = true;
+          id(fp_lockout_binary)->publish_state(true);
+          id(fp_fail_count) = 0;
+          id(fp_auto_match_switch).turn_off();
+          id(fp_just_locked) = true;
+        }
+    - if:
+        condition:
+          lambda: 'return id(fp_just_locked);'
+        then:
+          - script.execute: beep_lockout
+          - script.execute: fp_lockout_timer
+          - homeassistant.event:
+              event: esphome.fingerprint_lockout
+        else:
+          - script.execute: beep_no_match
+        
+  on_enroll_success:
+    - script.execute: beep_match
+    - logger.log:
+        format: "TM1026 ENROLL OK - ID=%u"
+        args: [id]
+    - homeassistant.event:
+        event: esphome.fingerprint_enrolled
+        data_template:
+          finger_id: '{{ finger_id_val }}'
+        variables:
+          finger_id_val: !lambda 'return id;'
+        
+  on_error:
+    - script.execute: beep_no_match
+    - logger.log:
+        format: "TM1026 ERROR code=0x%02X"
+        args: [code]
+        
+  on_touch:
+    - script.execute: beep_touch
+  #  - logger.log:
+  #      format: "TM1026 TOUCH=%s"
+  #      args: ['touched ? "ON" : "OFF"']
+
+binary_sensor:
+  - platform: tzm1026
+    id: tzm_touch
+    tzm1026_id: fingerprint
+    type: touch
+    name: "TM1026 Finger Touch"
+
+  - platform: tzm1026
+    id: tzm_ready
+    tzm1026_id: fingerprint
+    type: ready
+    name: "TM1026 Ready"
+
+  - platform: template
+    id: fp_lockout_binary
+    name: "TM1026 Lockout Active"
+
+  - platform: gpio
+    pin:
+      number: ${ROLLER_DOOR}
+      mode:
+        input: true
+        pullup: true
+      inverted: false
+    name: "Cửa gara"
+    device_class: garage_door
+    filters:
+      - delayed_on: 250ms
+      - delayed_off: 250ms
+    
+sensor:
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: count
+    name: "TM1026 Fingerprint Count"
+    accuracy_decimals: 0
+
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: last_id
+    name: "TM1026 Last Finger ID"
+    accuracy_decimals: 0
+
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: last_status
+    name: "TM1026 Last Status Code"
+    accuracy_decimals: 0
+
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: unused_id
+    name: "TM1026 Next Unused ID"
+    accuracy_decimals: 0
+
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: baud
+    name: "TM1026 UART Baud Rate"
+    accuracy_decimals: 0
+
+  - platform: wifi_signal
+    name: WiFi Signal
+    update_interval: 300s
+    entity_category: diagnostic
+
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: role
+    name: "TM1026 Role Of Queried ID"
+    accuracy_decimals: 0
+    
+text_sensor:
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: status
+    name: "TM1026 Status"
+
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: error
+    name: "TM1026 Error"
+
+  - platform: wifi_info
+    ip_address:
+      name: IP Address
+    ssid:
+      name: SSID
+
+  - platform: template
+    name: "Last Boot"
+    id: last_boot
+    icon: mdi:clock-start
+    entity_category: diagnostic
+
+number:
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: enroll_id
+    name: "TM1026 Enroll ID"
+    mode: box
+
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: enroll_role
+    name: "TM1026 Enroll Role"
+    mode: box
+
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: delete_id
+    name: "TM1026 Delete ID"
+    mode: box
+
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: delete_role
+    name: "TM1026 Delete Role"
+    mode: box
+
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: match_role
+    name: "TM1026 Match Role"
+    mode: box
+
+#  - platform: tzm1026
+#    tzm1026_id: fingerprint
+#    type: baud_rate_id
+#    name: "TM1026 Baud Rate ID"
+#    mode: box
+
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: role_query_id
+    name: "TM1026 Role Query ID"
+    mode: box
+
+  - platform: template
+    id: fp_threshold
+    name: "TM1026 No-Match Threshold"
+    optimistic: true
+    restore_value: true
+    initial_value: 5
+    min_value: 1
+    max_value: 50
+    step: 1
+    mode: box
+
+  - platform: template
+    id: fp_window_seconds
+    name: "TM1026 No-Match Window (s)"
+    optimistic: true
+    restore_value: true
+    initial_value: 60
+    min_value: 5
+    max_value: 600
+    step: 5
+    mode: box
+
+  - platform: template
+    id: fp_lockout_seconds
+    name: "TM1026 Lockout Duration (s)"
+    optimistic: true
+    restore_value: true
+    initial_value: 300
+    min_value: 30
+    max_value: 3600
+    step: 30
+    mode: box
+    
+button:
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: enroll
+    name: "TM1026 Enroll"
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: match
+    name: "TM1026 Match"
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: cancel
+    name: "TM1026 Cancel"
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: delete
+    name: "TM1026 Delete Fingerprint"
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: delete_all
+    name: "TM1026 Delete ALL"
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: refresh
+    name: "TM1026 Refresh Count"
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: unused_id
+    name: "TM1026 Get Unused ID"
+    
+#  - platform: tzm1026
+#    tzm1026_id: fingerprint
+#    type: set_baudrate
+#    name: "TM1026 Set Baud Rate"
+
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: get_role
+    name: "TM1026 Get Role"
+
+  - platform: tzm1026
+    tzm1026_id: fingerprint
+    type: confirm_delete
+    name: "TM1026 Confirm Delete"
+
+  - platform: restart
+    name: "Restart"
+    entity_category: diagnostic
+
+switch:
+  - platform: tzm1026
+    id: fp_auto_match_switch
+    tzm1026_id: fingerprint
+    name: "TM1026 Auto Match"
+    on_turn_on:
+      - if:
+          condition:
+            lambda: 'return id(fp_lockout_active);'
+          then:
+            - script.stop: fp_lockout_timer
+            - lambda: |-
+                id(fp_lockout_active) = false;
+                id(fp_lockout_binary)->publish_state(false);
+                id(fp_fail_count) = 0;
+    
+# Khai báo chân xuất tín hiệu cho Buzzer
+output:
+  - platform: gpio
+    pin: ${BUZZER}
+    id: buzzer_out
+    inverted: true
+
+# Cấu hình các nhịp kêu
+script:
+  - id: beep_touch
+    then:
+      - output.turn_on: buzzer_out
+      - delay: 50ms
+      - output.turn_off: buzzer_out
+
+  - id: beep_match
+    then:
+      - output.turn_on: buzzer_out
+      - delay: 80ms
+      - output.turn_off: buzzer_out
+      - delay: 80ms
+      - output.turn_on: buzzer_out
+      - delay: 80ms
+      - output.turn_off: buzzer_out
+
+  - id: beep_no_match
+    then:
+      - output.turn_on: buzzer_out
+      - delay: 800ms
+      - output.turn_off: buzzer_out
+
+  - id: fp_lockout_timer
+    mode: restart
+    then:
+      - delay: !lambda 'return (uint32_t)(id(fp_lockout_seconds).state * 1000);'
+      - lambda: |-
+          id(fp_lockout_active) = false;
+          id(fp_lockout_binary)->publish_state(false);
+      - switch.turn_on: fp_auto_match_switch
+
+  - id: beep_lockout
+    then:
+      - output.turn_on: buzzer_out
+      - delay: 100ms
+      - output.turn_off: buzzer_out
+      - delay: 100ms
+      - output.turn_on: buzzer_out
+      - delay: 100ms
+      - output.turn_off: buzzer_out
+      - delay: 100ms
+      - output.turn_on: buzzer_out
+      - delay: 100ms
+      - output.turn_off: buzzer_out  
+      - delay: 300ms
+      - output.turn_on: buzzer_out       
+      - delay: 300ms
+      - output.turn_off: buzzer_out  
+      - delay: 300ms
+      - output.turn_on: buzzer_out       
+      - delay: 300ms   
+      - output.turn_off: buzzer_out

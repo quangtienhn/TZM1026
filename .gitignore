@@ -1,0 +1,49 @@
+# Secrets and device-specific configuration
+secrets.yaml
+*.secrets.yaml
+tzm1026-v1.yaml
+.env
+.env.*
+
+# Home Assistant runtime data
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.log
+home-assistant.log
+.storage/
+
+# Python caches / virtual environments
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# ESPHome / PlatformIO build output
+.esphome/
+.pio/
+.pioenvs/
+.piolibdeps/
+build/
+
+# Release and archive artifacts
+*.zip
+*.bin
+*.elf
+*.map
+
+# Local working copies and release folders
+src/
+TZM1026-release-*
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

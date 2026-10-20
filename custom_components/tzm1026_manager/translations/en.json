@@ -1,0 +1,43 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "TZM1026 Fingerprint Manager",
+        "description": "Pick the ESPHome device running the tzm1026 component. A management panel will be added to the sidebar.",
+        "data": {
+          "device_id": "ESPHome device"
+        }
+      }
+    },
+    "error": {
+      "no_entities": "This device has no TZM1026 entities (TM1026 Enroll / Delete Fingerprint / Confirm Delete)."
+    },
+    "abort": {
+      "single_instance_allowed": "Only one TZM1026 panel can be configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Panel settings",
+        "data": {
+          "device_id": "ESPHome device",
+          "show_in_sidebar": "Show in sidebar",
+          "sidebar_title": "Sidebar title",
+          "require_admin": "Admins only",
+          "retention_days": "Keep history (days)",
+          "max_records": "Max history records"
+        },
+        "data_description": {
+          "show_in_sidebar": "When off the panel stays reachable at /tzm1026-manager but has no sidebar entry.",
+          "require_admin": "Strongly recommended: the panel can delete every enrolled fingerprint.",
+          "retention_days": "Older scan records are deleted automatically.",
+          "max_records": "Oldest records are dropped beyond this number."
+        }
+      }
+    },
+    "error": {
+      "no_entities": "This device has no TZM1026 entities (TM1026 Enroll / Delete Fingerprint / Confirm Delete)."
+    }
+  }
+}

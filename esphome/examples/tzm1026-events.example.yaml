@@ -1,0 +1,49 @@
+# Reference example — forwards tzm1026 events to the Home Assistant event bus
+# contract consumed by tzm1026_manager (see ../../docs/event-contract.md).
+# The forwarding shape (homeassistant.event + data_template + variables +
+# lambda `id`) is the same one used by the production TZM1026-V1 device YAML.
+# User-reported status at Wave 5: the production YAML (which includes the
+# on_enroll_success block below) was flashed and verified on hardware
+# (enrollment, HAOS record/assignment, panel refresh, no duplicate between
+# event and status fallback). This example file itself has NOT been compiled
+# as-is; set your own UART bus / touch pin before use.
+
+tzm1026:
+  id: fp
+  # uart: ... (your UART bus here)
+  # touch_pin: ... (your touch pin here)
+
+  on_match:
+    then:
+      - homeassistant.event:
+          event: esphome.fingerprint_matched
+          data:
+            finger_id: !lambda 'return id;'
+
+  on_no_match:
+    then:
+      - homeassistant.event:
+          event: esphome.fingerprint_no_match
+
+  on_enroll_success:
+    # Same data_template + variables shape the production device YAML uses
+    # for on_match (plain `data:` does not render lambdas there).
+    then:
+      - homeassistant.event:
+          event: esphome.fingerprint_enrolled
+          data_template:
+            finger_id: '{{ finger_id_val }}'
+          variables:
+            finger_id_val: !lambda 'return id;'
+
+  # NOTE 3: the production TZM1026-V1 device YAML carries this same block
+  # since Wave 5C; the user reports it deployed and working. Older firmware
+  # without the block still reaches the manager via the status-text fallback.
+
+  # NOTE: there is intentionally NO lockout event here. The shipped tzm1026
+  # firmware has no lockout/probing-guard feature, so tzm1026_manager's
+  # `esphome.fingerprint_lockout` currently has no known producer.
+  # NOTE 2: do NOT add a `device_id` field unless you know the exact Home
+  # Assistant device registry ID. Events without device_id are accepted and
+  # attributed to the single managed device; a wrong device_id would be
+  # ignored by the manager.

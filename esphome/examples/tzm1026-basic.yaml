@@ -1,0 +1,127 @@
+# Minimal ESPHome wiring for the tzm1026 component (NOT runtime-tested here).
+# Copy the relevant parts into your own ESPHome YAML and adjust pins/names.
+#
+# Rules enforced by the component / manager (read them before editing):
+# - uart.baud_rate MUST equal tzm1026.default_baud_rate (default 115200).
+#   A mismatch makes the handshake fail permanently. The boot log prints both
+#   values (see "Default baud" in dump_config) to spot the mismatch.
+# - Declare each entity type at most ONCE per tzm1026 id. Declaring the same
+#   type twice orphans the first entity (its state stops updating).
+# - The `name:` of each entity must stay at the TM1026 * names below: the
+#   Home Assistant panel matches roles on the ORIGINAL name, so renaming
+#   here changes what the panel finds.
+# - History (match / no_match) additionally needs the event forwarding from
+#   tzm1026-events.example.yaml; without it the History tab stays empty.
+
+uart:
+  id: fp_uart
+  tx_pin: GPIO17
+  rx_pin: GPIO16
+  baud_rate: 115200  # MUST match default_baud_rate below
+
+tzm1026:
+  id: fp
+  uart_id: fp_uart
+  touch_pin:
+    number: GPIO4
+    mode: INPUT_PULLUP
+  touch_active_high: false
+  auto_match: true
+  # default_baud_rate: 115200
+  # handshake_timeout: 1s
+  # response_timeout: 8s
+
+binary_sensor:
+  - platform: tzm1026
+    tzm1026_id: fp
+    type: touch
+    name: "TM1026 Finger Touch"
+  - platform: tzm1026
+    tzm1026_id: fp
+    type: ready
+    name: "TM1026 Ready"
+
+sensor:
+  - platform: tzm1026
+    tzm1026_id: fp
+    type: count
+    name: "TM1026 Fingerprint Count"
+  - platform: tzm1026
+    tzm1026_id: fp
+    type: last_id
+    name: "TM1026 Last Finger ID"
+  - platform: tzm1026
+    tzm1026_id: fp
+    type: unused_id
+    name: "TM1026 Next Unused ID"
+
+text_sensor:
+  - platform: tzm1026
+    tzm1026_id: fp
+    type: status
+    name: "TM1026 Status"
+  - platform: tzm1026
+    tzm1026_id: fp
+    type: error
+    name: "TM1026 Error"
+
+number:
+  - platform: tzm1026
+    tzm1026_id: fp
+    type: enroll_id
+    name: "TM1026 Enroll ID"
+  - platform: tzm1026
+    tzm1026_id: fp
+    type: enroll_role
+    name: "TM1026 Enroll Role"
+  - platform: tzm1026
+    tzm1026_id: fp
+    type: delete_id
+    name: "TM1026 Delete ID"
+  - platform: tzm1026
+    tzm1026_id: fp
+    type: delete_role
+    name: "TM1026 Delete Role"
+  - platform: tzm1026
+    tzm1026_id: fp
+    type: match_role
+    name: "TM1026 Match Role"
+
+button:
+  - platform: tzm1026
+    tzm1026_id: fp
+    type: enroll
+    name: "TM1026 Enroll"
+  - platform: tzm1026
+    tzm1026_id: fp
+    type: match
+    name: "TM1026 Match"
+  - platform: tzm1026
+    tzm1026_id: fp
+    type: cancel
+    name: "TM1026 Cancel"
+  - platform: tzm1026
+    tzm1026_id: fp
+    type: delete
+    name: "TM1026 Delete Fingerprint"
+  - platform: tzm1026
+    tzm1026_id: fp
+    type: delete_all
+    name: "TM1026 Delete ALL"
+  - platform: tzm1026
+    tzm1026_id: fp
+    type: refresh
+    name: "TM1026 Refresh Count"
+  - platform: tzm1026
+    tzm1026_id: fp
+    type: unused_id
+    name: "TM1026 Get Unused ID"
+  - platform: tzm1026
+    tzm1026_id: fp
+    type: confirm_delete
+    name: "TM1026 Confirm Delete"
+
+switch:
+  - platform: tzm1026
+    tzm1026_id: fp
+    name: "TM1026 Auto Match"

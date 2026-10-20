@@ -1,0 +1,43 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "TZM1026 Fingerprint Manager",
+        "description": "Chọn thiết bị ESPHome đang chạy component tzm1026. Panel quản lý sẽ được thêm vào sidebar.",
+        "data": {
+          "device_id": "Thiết bị ESPHome"
+        }
+      }
+    },
+    "error": {
+      "no_entities": "Thiết bị này không có entity TZM1026 (TM1026 Enroll / Delete Fingerprint / Confirm Delete)."
+    },
+    "abort": {
+      "single_instance_allowed": "Chỉ cấu hình được một panel TZM1026."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Cài đặt panel",
+        "data": {
+          "device_id": "Thiết bị ESPHome",
+          "show_in_sidebar": "Hiện trên sidebar",
+          "sidebar_title": "Tên hiển thị trên sidebar",
+          "require_admin": "Chỉ admin",
+          "retention_days": "Giữ lịch sử (ngày)",
+          "max_records": "Số bản ghi lịch sử tối đa"
+        },
+        "data_description": {
+          "show_in_sidebar": "Tắt thì panel vẫn truy cập được ở /tzm1026-manager nhưng không có mục trên sidebar.",
+          "require_admin": "Nên bật: panel có thể xóa toàn bộ vân tay đã đăng ký.",
+          "retention_days": "Bản ghi quét cũ hơn sẽ tự xóa.",
+          "max_records": "Vượt số này thì xóa bản ghi cũ nhất."
+        }
+      }
+    },
+    "error": {
+      "no_entities": "Thiết bị này không có entity TZM1026 (TM1026 Enroll / Delete Fingerprint / Confirm Delete)."
+    }
+  }
+}
