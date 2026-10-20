@@ -3,9 +3,11 @@
 Home Assistant custom integration for TZM1026 fingerprint modules, plus the
 ESPHome component that talks to the module over UART.
 
-> **Status: pre-release / private repository.** Source provenance and
-> licensing are unresolved, so **no LICENSE file is included**. Treat the
-> code as all rights reserved until that is decided. Do not redistribute it.
+> **Status: pre-release / private repository.** The repository is not ready
+> for public release. Provenance and licensing are documented in
+> [docs/provenance.md](docs/provenance.md); project-owned code and
+> documentation are MIT-licensed (see [LICENSE](LICENSE)). Third-party
+> dependencies keep their own licenses.
 >
 > The Wave 5C configuration was flashed by the user and reported working in
 > HAOS (enrollment, record/assignment, panel refresh, event/status dedupe).
@@ -134,10 +136,14 @@ reference YAML uses `!secret` for every password/SSID/API key reference.
 
 ## Licensing / provenance
 
-No author, copyright, or license headers were found in the source. The
-repository URLs in `manifest.json` were placeholders before this preparation.
-Redistribution rights are unknown; no LICENSE is included. Resolve provenance
-and licensing before making this repository public or distributing binaries.
+Project-owned code and documentation in this repository are licensed under
+the MIT License; see [LICENSE](LICENSE). This does not relicense third-party
+dependencies, ESPHome runtime code, or any material not owned by the project.
+
+The provenance evidence, the unresolved `ACK_*` name-level question, and the
+limits of the audit are documented in [docs/provenance.md](docs/provenance.md).
+The repository remains pre-release and private; no public-release claim is
+made.
 
 ## Repository layout
 
@@ -153,9 +159,11 @@ and licensing before making this repository public or distributing binaries.
 │   ├── event-contract.md
 │   ├── wave5b-enrollment-refresh.md
 │   ├── INSTALL.md
+│   ├── provenance.md
 │   └── verification.md
 ├── tests/
 ├── hacs.json
+├── LICENSE
 ├── .gitignore
 └── README.md
 ```
@@ -171,5 +179,6 @@ secret trong kho — chỉ có bản tham khảo đã thay bằng `!secret`.
 
 Trạng thái: 62/62 unit test offline đạt; chưa compile ESPHome từ kho này;
 người dùng đã xác nhận cấu hình Wave 5C chạy tốt trên thiết bị/HAOS (không
-phải quan sát trực tiếp). Chưa có LICENSE vì chưa xác định được nguồn gốc và
-quyền cấp phép — không phân phối lại trước khi làm rõ.
+phải quan sát trực tiếp). Mã nguồn và tài liệu thuộc dự án dùng giấy phép MIT
+(xem `LICENSE`); các dependency bên thứ ba giữ giấy phép riêng. Kho vẫn ở
+trạng thái pre-release/private; xem `docs/provenance.md`.

@@ -502,14 +502,14 @@ void TZM1026Component::process_response_(const Response &response) {
   if (this->pending_command_ == Command::NONE) return;
   this->command_success_status_(response);
 
-  // QUAN TRONG: voi lenh MATCH_1TON, thu vien Arduino goc (TM1026FingerprintCore)
-  // hoan toan KHONG kiem tra byte status (Q3) de quyet dinh match/no-match -
-  // no chi xet userId (Q1Q2) != 0. Module co the tra ve status khac ACK_SUCCESS
-  // (kc ca khi match dung) vi voi lenh nay Q3 khong mang y nghia ACK thong
-  // thuong nhu cac lenh khac. Neu ap dung chung cong "status != ACK_SUCCESS"
-  // cho ca match se bi bao FAIL sai ngay ca khi module tra ve dung ID khop.
-  // => xu ly MATCH_STEP truoc tien, tach rieng khoi cong kiem tra status
-  // chung ben duoi.
+  // MATCH_1TON: Q1/Q2 mang user_id khop. Gia tri khac 0 duoc coi la ket qua
+  // match; xu ly MATCH_STEP truoc cong kiem tra ACK chung ben duoi de ket qua
+  // khong bi loai boi mot status gate chung. Thu tu nay giu nguyen hanh vi
+  // giao thuc cua cau hinh dang chay (nguoi dung bao cao da test phan cung)
+  // va khong dua ra khang dinh nao ve thu vien ben thu ba.
+  // Comment nay chi mo ta behavior hien tai. No khong thay doi thuat toan
+  // match, khong thay doi wire values, va khong dua ra ket luan nao ve Q3.
+  // Day la ghi chu provenance/behavior, khong phai tham chieu den source khac.
   if (this->state_ == State::MATCH_STEP) {
     this->pending_command_ = Command::NONE;
     this->last_id_ = response.user_id;
