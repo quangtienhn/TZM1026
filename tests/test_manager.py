@@ -247,6 +247,14 @@ class MatchedTest(unittest.TestCase):
         self.assertEqual(m.records, [])
         self.assertEqual(hass.bus.fired, [])
 
+    def test_zero_finger_id_ignored(self):
+        # A success ACK carrying user_id=0 is outside the manager's 1..65535
+        # contract. Do not create history or a scan event for it.
+        hass, m = make_manager(FakeClock())
+        m._on_matched(Event({"finger_id": 0}))
+        self.assertEqual(m.records, [])
+        self.assertEqual(hass.bus.fired, [])
+
     def test_foreign_device_ignored(self):
         hass, m = make_manager(FakeClock())
         m._on_matched(Event({"finger_id": 7, "device_id": "other"}))
@@ -444,6 +452,24 @@ class StatusChangeTest(unittest.TestCase):
         _, m = make_manager(FakeClock())
         m._on_status_change(self._ev("Đang nhận diện"))
         self.assertEqual(m.records, [])
+
+    def test_unavailable_status_ignored(self):
+        # HA marks a disconnected sensor unavailable/unknown; neither is a
+        # firmware action string and neither must create history.
+        _, m = make_manager(FakeClock(), entities={"last_id": "sensor.last"})
+        m._on_status_change(self._ev("unavailable"))
+        m._on_status_change(self._ev("unknown"))
+        self.assertEqual(m.records, [])
+
+    def test_unavailable_last_id_is_not_used(self):
+        # A "enroll succeeded" status with an unavailable last_id sensor must
+        # not turn the literal state into a finger ID or create a record.
+        clock = FakeClock()
+        with mock.patch.object(mgr, "time", clock):
+            hass, m = make_manager(clock, entities={"last_id": "sensor.last"})
+            hass.states.set("sensor.last", "unavailable")
+            m._on_status_change(self._ev("Đăng ký thành công"))
+            self.assertEqual(m.records, [])
 
     def test_status_race_documents_current_behavior(self):
         # Simulates firmware updating status BEFORE last_id: the manager reads

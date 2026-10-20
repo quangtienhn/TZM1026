@@ -34,6 +34,17 @@ class PackagingTest(unittest.TestCase):
         self.assertEqual(self.manifest["domain"], DOMAIN)
         self.assertTrue(self.manifest["config_flow"])
 
+    def test_hacs_manifest_keys(self):
+        # HACS integration requirements; this is a local layout check, not a
+        # substitute for running HACS/hassfest.
+        for key in ("domain", "documentation", "issue_tracker", "codeowners", "name", "version"):
+            self.assertIn(key, self.manifest)
+
+    def test_hacs_brand_icon_present(self):
+        icon = BASE / "brand" / "icon.png"
+        self.assertTrue(icon.is_file(), icon)
+        self.assertEqual(icon.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
+
     def test_version_sync(self):
         self.assertEqual(self.manifest["version"], VERSION)
 

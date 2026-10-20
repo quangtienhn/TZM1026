@@ -1,0 +1,42 @@
+# Changelog
+
+This file records changes in the repository. No Git tag or GitHub release has
+been created. The current integration manifest version is `1.2.0`, but that
+number is a manifest value, not evidence of a published release.
+
+## Unreleased
+
+### Documentation and release preparation
+
+- Added privacy and data-handling documentation.
+- Added a security-reporting policy without a response-time commitment.
+- Added third-party notices and clarified the scope of the root MIT grant.
+- Added a repository changelog.
+- Corrected the provenance wording about the standard ESPHome Python
+  registration pattern.
+- Removed obsolete "once the repository exists" wording from the HACS
+  instructions.
+- Added HACS brand asset under `custom_components/tzm1026_manager/brand/`.
+
+### Examples and tests
+
+- Fixed the basic ESPHome example to use UART/touch pins valid on the
+  documented ESP32-C3 target.
+- Validated the sanitized reference and basic example with ESPHome 2026.9.1:
+  `esphome config` and compile both pass in temporary builds.
+- Added manager regression tests for unavailable/unknown sensor states and
+  finger ID `0`.
+- Added static protocol-contract checks for ACK values, ACK display names, the
+  timeout-source overlap, and the non-zero match guard.
+
+## Repository preparation commit `ec4810a`
+
+- Added the root MIT `LICENSE` for project-owned code and documentation.
+- Added `docs/provenance.md` and updated verification documentation.
+- Replaced the unverified `TM1026FingerprintCore` comment with behavior-only
+  text; runtime behavior was not changed.
+
+## Manifest baseline `1.2.0`
+
+- Integration version recorded in `custom_components/tzm1026_manager/manifest.json`
+  and `const.py`. No dated release or tag is recorded for this version.

@@ -5,19 +5,54 @@ repository. It does not upgrade user reports to independent observations.
 
 ## Automated checks
 
-- Offline unit tests: **62 / 62 pass**
+- Offline unit tests: **71 / 71 pass**
   - Command: `python -B -m unittest discover -s tests -t .`
   - Environment: Python standard library only; no Home Assistant, ESPHome,
     hardware, or network.
   - Coverage includes manager event handling, enrollment record/assign,
-    invalid-ID rejection, pending expiry, 10-second event/status dedupe,
-    post-enrollment snapshot refresh without a scan event, settings allowlist,
-    and packaging/manifest guards.
-- Python AST parse: **PASS** (19 Python files).
+    invalid-ID rejection, unavailable/unknown sensor states, fingerprint ID
+    `0`, pending expiry, 10-second event/status dedupe, post-enrollment
+    snapshot refresh without a scan event, settings allowlist, packaging
+    guards, and static ACK/timeout/match source contracts.
+  - The `test_protocol_contract.py` checks read C++ source text. They do not
+    compile or execute the C++ component and are not hardware tests.
+- Python AST parse: **PASS** (20 Python files).
 - JSON parse: **PASS** (`hacs.json`, `manifest.json`, and translations).
+- Manual HACS layout check: **PASS** for one integration directory, manifest
+  keys, `hacs.json` name, and a valid PNG brand icon. This is not an official
+  HACS or hassfest run.
 - Tracked-file scan: no high-risk token pattern, archive, database, log, or
   production-YAML path was found. The reference YAML uses `!secret` references
   only.
+
+## ESPHome validation (2026.9.1)
+
+ESPHome `2026.9.1` was installed in an isolated temporary virtual environment;
+no Home Assistant environment was modified. The repository does not pin an
+ESPHome revision, so `2026.9.1` is the sampled target, not a declared support
+range.
+
+- **Reference configuration:** `esphome config` **PASS**, using a temporary
+  copy with an absolute `external_components` path and placeholder secrets.
+- **Reference compile:** **PASS**. ESPHome 2026.9.1/ESP-IDF 5.5.5 produced
+  `firmware.elf`, `firmware.ota.bin`, and `firmware.factory.bin` in a temporary
+  build directory. Reported usage: RAM 33.0% (105,936 / 321,296 bytes); flash
+  48.3% (887,200 / 1,835,008 bytes). The build log is local to the preparation
+  environment and is not committed.
+- **Basic example:** `esphome config` **PASS** after correcting the example's
+  ESP32-C3 pins. The original example used GPIO17/GPIO16 for UART, which
+  ESPHome rejects on the documented ESP32-C3 target; the example now uses
+  GPIO5/GPIO4 for UART and GPIO3 for touch.
+- **Basic example compile:** **PASS**. ESPHome 2026.9.1/ESP-IDF 5.5.5 produced
+  `firmware.elf`, `firmware.ota.bin`, and `firmware.factory.bin` in a separate
+  temporary build directory. Reported usage: RAM 32.1% (103,028 / 321,296
+  bytes); flash 41.6% (764,240 / 1,835,008 bytes). The build log is local to
+  the preparation environment and is not committed.
+- **Reference warnings (not component failures):** ESPHome warns that the OTA
+  password is redundant beside API encryption and that the WiFi AP has no
+  `captive_portal` or `web_server`. These are reference-configuration
+  warnings, retained rather than silently changing production-derived
+  behavior.
 
 ## Manual provenance checks (2026-10-20)
 
@@ -27,20 +62,29 @@ repository. It does not upgrade user reports to independent observations.
 - The unverified `TM1026FingerprintCore` comment was replaced with behavior-only
   text. The match path was not changed.
 - ESPHome Python codegen was compared with sampled upstream files from
-  ESPHome 2026.9.1 and 2024.12.0. No exact copied expression was identified in
-  that limited comparison. The repository does not pin an ESPHome revision.
+  ESPHome 2026.9.1 and 2024.12.0. A standard three-line ESPHome registration
+  sequence is shared with upstream components; no substantial unique copied
+  expression was identified in that limited comparison. The repository does
+  not pin an ESPHome revision.
+- `THIRD_PARTY_NOTICES.md` records the root-license scope, the standard
+  ESPHome Python pattern, and the ACK name-level overlap. It is a provenance
+  record, not a legal opinion.
 - The MIT license applies to project-owned code and documentation only; see
   `LICENSE` and `docs/provenance.md`.
 
 ## Not run
 
-- **ESPHome 2026.9.1 compile:** not run. The preparation environment has no
-  `esphome` module, PlatformIO/compiler toolchain, or Docker. A passing unit
-  test is not compile evidence.
-- **ESPHome YAML schema validation:** not run. PyYAML and ESPHome are not
-  installed; only static YAML structure and indentation were inspected.
-- **HACS / hassfest validation:** not run.
+- **HACS / hassfest validation:** not run. HACS validation normally uses its
+  GitHub Action/Docker environment; hassfest is part of the Home Assistant
+  core tooling, not a standalone package in this environment. The local layout
+  check above is not a substitute.
 - **Home Assistant runtime:** no HA instance was started or modified.
+- **C++ host unit tests:** no host-side harness is included. The static
+  protocol-contract test reads source text only; `last_status`, `on_error`,
+  match/enroll protocol paths, and UART timing remain without direct C++
+  execution tests.
+- **Minimum Home Assistant version:** not established. No HA runtime matrix or
+  compatibility run was available, so no minimum is declared.
 
 ## User-reported hardware result (Wave 5C)
 
@@ -57,7 +101,9 @@ event trace, or runtime capture was supplied.
 
 ## Still unverified independently
 
-- Reproducible ESPHome compile from this repository layout.
+- Reproducible ESPHome build on a second machine/toolchain: the reference and
+  basic builds passed here, but they were not independently repeated
+  elsewhere.
 - `data_template` rendering and event-vs-status timing on the device.
 - HA config/options flows, WebSocket round-trips, panel static serving,
   hassfest/HACS validation.
@@ -68,8 +114,8 @@ event trace, or runtime capture was supplied.
 - HACS installation from a private repository: HACS documentation states that
   only public GitHub repositories work with HACS. A public test copy or another
   distribution method will be needed for HACS installation testing.
-- HACS brand asset: no `brand/icon.png` is provided yet; HACS publish
-  requirements expect one.
+- HACS/hassfest validation: the brand icon and local layout are present, but
+  the official validators have not been run.
 
 ## Known edge case (not changed)
 
@@ -94,8 +140,11 @@ configuration and has not been observed on hardware.
 - The earlier `TM1026FingerprintCore` mention was comment-only. No source,
   author, or license was found; it was not a build dependency.
 - ESPHome codegen uses standard framework APIs. A sampled comparison against
-  ESPHome 2026.9.1 and 2024.12.0 found no exact copied expression. This is not
-  an exhaustive similarity audit.
+  ESPHome 2026.9.1 and 2024.12.0 found the standard `new_Pvariable` /
+  `register_component` / `register_uart_device` registration sequence, but no
+  substantial unique copied expression. This is not an exhaustive similarity
+  audit. `THIRD_PARTY_NOTICES.md` records the upstream MIT text for prudence
+  and does not claim that the component as a whole originates from ESPHome.
 - `manifest.json` previously used placeholder `github.com/local` URLs; this
   repository updates only `documentation`, `issue_tracker`, and `codeowners`
   to the real target. The integration domain and version
@@ -115,5 +164,12 @@ configuration and has not been observed on hardware.
 - Added `docs/provenance.md` and the root MIT `LICENSE`.
 - Replaced the unverified `TM1026FingerprintCore` comment with behavior-only
   text; no runtime behavior was changed.
-- No integration business logic, UART protocol, entity IDs, storage schema, or
-  version was changed.
+- Added `THIRD_PARTY_NOTICES.md`, `docs/privacy.md`, `SECURITY.md`, and
+  `CHANGELOG.md`.
+- Added `custom_components/tzm1026_manager/brand/icon.png` and local HACS
+  layout tests.
+- Fixed the basic ESPHome example's UART/touch pins for the documented
+  ESP32-C3 target after `esphome config` rejected the original pins.
+- Added manager tests for unavailable/unknown sensor states and finger ID `0`,
+  plus a static C++ protocol-contract test. No integration business logic,
+  UART protocol, entity IDs, storage schema, or version was changed.

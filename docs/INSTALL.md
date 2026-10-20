@@ -8,10 +8,11 @@ Tài liệu này dành cho bản repository (không phải gói ZIP phát hành)
 - `device-config/tzm1026-v1-reference.yaml` — YAML tham khảo, secret đã thay
   bằng `!secret`.
 
-> Trạng thái: 62/62 unit test offline đạt. **Chưa compile ESPHome từ repo
-> này**, chưa chạy HACS/hassfest. Người dùng đã xác nhận cấu hình Wave 5C
-> chạy tốt trên thiết bị/HAOS; đây là kết quả do người dùng báo cáo, không
-> phải quan sát trực tiếp của repo.
+> Trạng thái: 71/71 unit test offline đạt. Cấu hình ESPHome tham khảo và ví dụ
+> cơ bản đã qua `esphome config` và compile với ESPHome 2026.9.1 trong build
+> tạm. HACS/hassfest chưa chạy. Người dùng đã xác nhận cấu hình Wave 5C chạy
+> tốt trên thiết bị/HAOS; đây là kết quả do người dùng báo cáo, không phải quan
+> sát trực tiếp của repo.
 
 ## 1. Backup trước khi thay
 
@@ -34,10 +35,11 @@ HACS chỉ cài `custom_components/tzm1026_manager/`. Không cài component ESPH
 examples hoặc reference YAML.
 
 Nếu repo để private: tài liệu HACS ghi rõ **chỉ repo GitHub public** mới hoạt
-động với HACS. Repo này đang chuẩn bị ở chế độ private, nên muốn test cài qua
-HACS cần một bản public tạm thời hoặc phương thức phân phối khác. Không tự đổi
-visibility khi chưa được duyệt. HACS cũng yêu cầu brand asset
-(`brand/icon.png`); repo hiện chưa có icon thật.
+động với HACS. Repo này đang ở chế độ private, nên muốn test cài qua HACS cần
+một bản public tạm thời hoặc phương thức phân phối khác. Không tự đổi
+visibility khi chưa được duyệt. Brand asset đã có tại
+`custom_components/tzm1026_manager/brand/icon.png`; HACS validation vẫn chưa
+chạy nên chưa có kết luận cài đặt HACS.
 
 ## 3. Cài integration thủ công
 
@@ -104,8 +106,11 @@ Không copy YAML tham khảo mà không đọc header và không kiểm tra pin/
 
 ## 8. Kiểm chứng
 
-- Unit test offline: `python -B -m unittest discover -s tests -t .` → 62/62.
-- ESPHome compile: **NOT RUN** trong repo này.
+- Unit test offline: `python -B -m unittest discover -s tests -t .` → 71/71.
+- `esphome config` với ESPHome 2026.9.1: **PASS** cho reference và ví dụ cơ bản
+  (sau khi sửa pin C3 trong ví dụ).
+- ESPHome compile: **PASS** cho reference và ví dụ cơ bản trong build tạm;
+  chi tiết artifact/usage ở `docs/verification.md`.
 - HACS/hassfest: **NOT RUN**.
 - Hardware/HAOS: **người dùng xác nhận PASS** cho Wave 5C.
 

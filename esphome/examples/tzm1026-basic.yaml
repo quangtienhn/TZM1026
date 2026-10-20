@@ -15,15 +15,16 @@
 
 uart:
   id: fp_uart
-  tx_pin: GPIO17
-  rx_pin: GPIO16
+  # GPIO4/5 are valid UART pins on the documented ESP32-C3 target.
+  tx_pin: GPIO5
+  rx_pin: GPIO4
   baud_rate: 115200  # MUST match default_baud_rate below
 
 tzm1026:
   id: fp
   uart_id: fp_uart
   touch_pin:
-    number: GPIO4
+    number: GPIO3
     mode: INPUT_PULLUP
   touch_active_high: false
   auto_match: true

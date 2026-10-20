@@ -53,7 +53,7 @@ review.
 | `dvb6666/esphome-components` | commit `c7a0a05a68f0b8af7d824775b88ef667ac8b3411` | GPL-3.0 | ACK macros, comments, header structure, ACK usage | Exact bare `ACK_*` names/values; order differs; no matching comments or substantial expression found |
 | `Matrixchung/SFM-V1.7` | commit `493272fd7ba57fb7c4fa1664a656eaf0e31ed6bd` | MIT | ACK names/values, protocol semantics | Prefixed `SFM_ACK_*`; same numeric values; different names |
 | `pangcrd/arduino-TM1026M-lib` | commit `4579e34cedc73a51077f3615def2a81dfd100f32` | No `LICENSE` file observed | ACK names/values, protocol semantics | Prefixed `TM_ACK_*`; adds `NO_FINGER 0x09`; no license file observed |
-| ESPHome upstream | tag `2026.9.1`, commit `0b2b16e664ecfc0add37f3435db1c2140b8a687e`; sampled `2024.12.0` | Split license: C++ runtime GPL-3.0; Python and other parts MIT | Python codegen and schema patterns | Standard framework APIs; no exact copied expression identified in the sampled files |
+| ESPHome upstream | tag `2026.9.1`, commit `0b2b16e664ecfc0add37f3435db1c2140b8a687e`; sampled `2024.12.0` | Split license: C++ runtime GPL-3.0; Python and other parts MIT | Python codegen and schema patterns | Standard framework APIs, including the standard `new_Pvariable` / `register_component` / `register_uart_device` registration sequence; no substantial unique copied expression identified in the sampled files |
 
 Additional searches:
 
@@ -62,7 +62,8 @@ Additional searches:
   was found.
 - No exact ACK comments or matching ACK switch expression were found in the
   inspected public files.
-- No test in this repository asserts ACK names or values.
+- A static contract test now asserts the ACK names and values; it is a source
+  guard, not evidence about copying or runtime behavior.
 
 These are negative search results. They do not prove independent creation and
 do not rule out unknown upstream code.
@@ -154,14 +155,30 @@ does not pin an ESPHome revision. The comparison used the upstream tag
 ESPHome's license is split: the C++ runtime source is GPL-3.0; the Python
 codebase and other parts are MIT. The TZM1026 Python codegen uses standard
 ESPHome APIs (`cg`, `cv`, `uart`, `automation`, `pins`) and standard schema
-patterns. No exact copied expression was identified in the sampled upstream
-files. The callback loop in `tzm1026/__init__.py` differs from the
-`automation.CallbackAutomation` pattern used by the sampled 2026.9.1
-component. This is a limited comparison, not a complete similarity audit.
+patterns.
 
-No upstream notice was added because no copied or adapted expression was
-identified. If later evidence shows that upstream code was copied or adapted,
-the applicable upstream license and notices must be preserved.
+An exact standard registration sequence is present at
+`tzm1026/__init__.py:87-89`:
+
+```python
+var = cg.new_Pvariable(config[CONF_ID])
+await cg.register_component(var, config)
+await uart.register_uart_device(var, config)
+```
+
+The same standard sequence appears in sampled ESPHome components. This is a
+common API-registration idiom, not a substantial unique copied expression. The
+comparison did not identify a broader copied codegen block: the callback loop
+in `tzm1026/__init__.py` differs from the `automation.CallbackAutomation`
+pattern used by the sampled 2026.9.1 component. The comparison is limited and
+is not an exhaustive similarity audit.
+
+Because the exact standard sequence is present, `THIRD_PARTY_NOTICES.md`
+reproduces the applicable ESPHome MIT text for prudence. That notice is not a
+finding that the component as a whole originates from ESPHome, and it is not a
+legal conclusion that attribution is mandatory. If later evidence shows that
+additional upstream code was copied or adapted, the applicable upstream
+licenses and notices must be preserved.
 
 ## 8. Licensing decision and scope
 
@@ -170,6 +187,14 @@ under the MIT License; see the root `LICENSE` file. The copyright line uses the
 project identity `quangtienhn`, which is the identity recorded in the
 repository's Git history and `manifest.json` codeowner field. No separate
 legal-name record was available.
+
+The root `LICENSE` is the standard MIT grant and does not itself enumerate
+files. README, this document, and `THIRD_PARTY_NOTICES.md` state the intended
+scope: project-owned material only. GitHub's repository-level license
+detection is not a legal determination that every file or identifier is
+MIT-licensed. `THIRD_PARTY_NOTICES.md` records the known third-party context,
+including the standard ESPHome Python registration pattern and the ACK
+name-level overlap.
 
 This MIT grant does not apply to:
 
@@ -218,3 +243,6 @@ legal conclusion; a legal review is recommended before any public release.
   `TM1026FingerprintCore` comment with behavior-only text; added the MIT
   license for project-owned code and documentation. No protocol behavior was
   changed.
+- 2026-10-20: Corrected the codegen record to acknowledge the exact standard
+  ESPHome registration sequence, added `THIRD_PARTY_NOTICES.md`, and added
+  privacy/security documents. No protocol behavior was changed.

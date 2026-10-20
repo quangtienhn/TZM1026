@@ -12,8 +12,9 @@ ESPHome component that talks to the module over UART.
 > The Wave 5C configuration was flashed by the user and reported working in
 > HAOS (enrollment, record/assignment, panel refresh, event/status dedupe).
 > That is a **user-reported hardware result**, not an independent observation
-> by this repository's tooling. ESPHome compilation was **not** run while
-> preparing this repository. See `docs/verification.md`.
+> by this repository's tooling. The sanitized reference configuration and the
+> basic example pass `esphome config` and compile with ESPHome 2026.9.1 in
+> temporary builds. See `docs/verification.md`.
 
 ## What is in this repository
 
@@ -32,7 +33,7 @@ Only the sanitized reference is included.
 
 ## HACS installation (integration only)
 
-Once the repository exists at `https://github.com/quangtienhn/TZM1026`:
+Repository: `https://github.com/quangtienhn/TZM1026`
 
 1. HACS → Integrations → ⋮ → Custom repositories.
 2. Add `https://github.com/quangtienhn/TZM1026` with category **Integration**.
@@ -44,12 +45,13 @@ Once the repository exists at `https://github.com/quangtienhn/TZM1026`:
 HACS installs only `custom_components/tzm1026_manager/`. It does **not**
 install the ESPHome component, the examples, or the reference YAML.
 
-Private-repository note: HACS documentation states that only **public**
-GitHub repositories work with HACS. This repository is being prepared as
-private, so HACS installation testing will require a public test copy or a
-different distribution method. Do not change repository visibility without
-explicit approval. A brand asset (`brand/icon.png`) is also still required by
-HACS publish requirements; none is provided yet.
+**HACS installation is not tested yet.** HACS documentation states that only
+**public** GitHub repositories work with HACS. This repository is private, so
+installation testing requires a public test copy or a different distribution
+method. Do not change repository visibility without explicit approval. A brand
+asset is now present at
+`custom_components/tzm1026_manager/brand/icon.png`; HACS validation has not been
+run.
 
 No minimum Home Assistant version is declared: none has been verified.
 
@@ -76,7 +78,8 @@ HACS and ESPHome are separate install paths.
    board, `external_components.path`, and define every `!secret` first.
 
 Target used during development: ESPHome 2026.9.1, `esp32-c3-devkitm-1`,
-ESP-IDF. That target was **not compiled** while preparing this repository.
+ESP-IDF. The reference configuration and basic example pass `esphome config`
+and compile with that version; evidence is in `docs/verification.md`.
 
 ## Enrollment event
 
@@ -109,13 +112,16 @@ From the repository root:
 python -B -m unittest discover -s tests -t .
 ```
 
-Expected: **62 tests pass**. The suite needs no Home Assistant, ESPHome,
-hardware, or network.
+Expected: **71 tests pass**. The suite needs no Home Assistant, ESPHome,
+hardware, or network. Protocol-contract tests read C++ source text; they do not
+execute the component.
 
 ## Verification and limitations
 
-- Offline unit tests: **62/62 pass**.
-- ESPHome compile: **NOT RUN** in this repository preparation.
+- Offline unit tests: **71/71 pass**.
+- ESPHome 2026.9.1: `esphome config` and compile **PASS** for both the
+  sanitized reference and the basic example; firmware artifacts were generated
+  in separate temporary builds.
 - HACS/hassfest validation: **NOT RUN**.
 - HAOS/hardware: **user-reported PASS** for Wave 5C; not independently
   observed.
@@ -134,22 +140,36 @@ Never commit `secrets.yaml` or the production device YAML. The included
 reference YAML uses `!secret` for every password/SSID/API key reference.
 `.gitignore` also excludes common runtime, cache, build, and archive files.
 
+## Privacy and security
+
+The integration stores person names, finger IDs, and scan history in Home
+Assistant storage. It does not store fingerprint images or templates. Retention
+defaults, deletion behavior, admin access, backups, and logging are described
+in [docs/privacy.md](docs/privacy.md).
+
+Security reporting guidance and scope are in [SECURITY.md](SECURITY.md).
+
 ## Licensing / provenance
 
 Project-owned code and documentation in this repository are licensed under
 the MIT License; see [LICENSE](LICENSE). This does not relicense third-party
 dependencies, ESPHome runtime code, or any material not owned by the project.
+The scope, known third-party context, and the standard ESPHome Python
+registration pattern are recorded in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 The provenance evidence, the unresolved `ACK_*` name-level question, and the
 limits of the audit are documented in [docs/provenance.md](docs/provenance.md).
 The repository remains pre-release and private; no public-release claim is
-made.
+made. Repository-level GitHub license detection is not a legal determination
+that every file or identifier is MIT-licensed.
 
 ## Repository layout
 
 ```text
 .
 ├── custom_components/tzm1026_manager/   # HACS-installed integration only
+│   └── brand/icon.png
 ├── esphome/
 │   ├── components/tzm1026/              # ESPHome component (manual)
 │   └── examples/                        # Example YAML
@@ -159,10 +179,14 @@ made.
 │   ├── event-contract.md
 │   ├── wave5b-enrollment-refresh.md
 │   ├── INSTALL.md
+│   ├── privacy.md
 │   ├── provenance.md
 │   └── verification.md
 ├── tests/
 ├── hacs.json
+├── CHANGELOG.md
+├── SECURITY.md
+├── THIRD_PARTY_NOTICES.md
 ├── LICENSE
 ├── .gitignore
 └── README.md
@@ -177,8 +201,10 @@ ESPHome `tzm1026`. HACS chỉ cài thư mục `custom_components/tzm1026_manager
 component ESPHome và YAML mẫu phải cài thủ công. Không có YAML sản xuất chứa
 secret trong kho — chỉ có bản tham khảo đã thay bằng `!secret`.
 
-Trạng thái: 62/62 unit test offline đạt; chưa compile ESPHome từ kho này;
-người dùng đã xác nhận cấu hình Wave 5C chạy tốt trên thiết bị/HAOS (không
-phải quan sát trực tiếp). Mã nguồn và tài liệu thuộc dự án dùng giấy phép MIT
-(xem `LICENSE`); các dependency bên thứ ba giữ giấy phép riêng. Kho vẫn ở
-trạng thái pre-release/private; xem `docs/provenance.md`.
+Trạng thái: 71/71 unit test offline đạt; cấu hình ESPHome 2026.9.1 đã qua
+`esphome config` và compile trong build tạm (xem `docs/verification.md`). Người
+dùng đã xác nhận cấu hình Wave 5C chạy tốt trên thiết bị/HAOS (không phải
+quan sát trực tiếp). Mã nguồn và tài liệu thuộc dự án dùng giấy phép MIT
+(xem `LICENSE` và `THIRD_PARTY_NOTICES.md`); các dependency bên thứ ba giữ
+giấy phép riêng. Kho vẫn ở trạng thái pre-release/private; xem
+`docs/provenance.md`.
