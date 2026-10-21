@@ -35,6 +35,9 @@ Expected: all tests pass. Python 3.8+ (uses `IsolatedAsyncioTestCase`).
 - `test_protocol_contract.py` — static source checks for ACK names/values,
   ACK display names, the documented timeout-source overlap, and the non-zero
   match guard. These checks do not execute C++.
+- `test_case_assets.py` — binary STL structure, triangle counts, finite
+  vertices, non-zero normals, and closed/manifold topology for the
+  owner-provided case files. These checks do not slice or print the case.
 
 ## Not covered (need HAOS / hardware)
 
@@ -45,3 +48,5 @@ Expected: all tests pass. Python 3.8+ (uses `IsolatedAsyncioTestCase`).
   protocol paths are covered only by the static source checks above, the
   recorded ESPHome builds in `docs/verification.md`, and the user's hardware
   report.
+- Case printability, dimensional fit, tolerances, material, orientation, and
+  slicer acceptance are not tested.

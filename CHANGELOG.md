@@ -17,6 +17,16 @@ number is a manifest value, not evidence of a published release.
 - Removed obsolete "once the repository exists" wording from the HACS
   instructions.
 - Added HACS brand asset under `custom_components/tzm1026_manager/brand/`.
+- Added `docs/release-decision.md` with the final provenance dispositions and
+  two public-release options.
+- Preserved the historical `TM1026FingerprintCore` comment as evidence and
+  corrected the record to state that it describes possible behavioral
+  provenance; no library source or license was found.
+- Clarified that ESPHome's Python codegen is MIT-licensed framework boilerplate
+  but its C++ runtime is GPL-3.0; compiled-firmware licensing was not assessed.
+- Added the owner-provided `Case - TZM1026/` STL files and case README.
+- Added binary-STL structure/topology tests. No print or dimensional-fit test
+  was performed.
 
 ### Examples and tests
 
@@ -28,6 +38,8 @@ number is a manifest value, not evidence of a published release.
   finger ID `0`.
 - Added static protocol-contract checks for ACK values, ACK display names, the
   timeout-source overlap, and the non-zero match guard.
+- Added case-asset tests for binary STL structure, triangle counts, finite
+  vertices, normals, and closed/manifold topology.
 
 ## Repository preparation commit `ec4810a`
 

@@ -5,7 +5,7 @@ repository. It does not upgrade user reports to independent observations.
 
 ## Automated checks
 
-- Offline unit tests: **71 / 71 pass**
+- Offline unit tests: **75 / 75 pass**
   - Command: `python -B -m unittest discover -s tests -t .`
   - Environment: Python standard library only; no Home Assistant, ESPHome,
     hardware, or network.
@@ -13,10 +13,13 @@ repository. It does not upgrade user reports to independent observations.
     invalid-ID rejection, unavailable/unknown sensor states, fingerprint ID
     `0`, pending expiry, 10-second event/status dedupe, post-enrollment
     snapshot refresh without a scan event, settings allowlist, packaging
-    guards, and static ACK/timeout/match source contracts.
+    guards, static ACK/timeout/match source contracts, and binary-STL case
+    structure/topology.
   - The `test_protocol_contract.py` checks read C++ source text. They do not
     compile or execute the C++ component and are not hardware tests.
-- Python AST parse: **PASS** (20 Python files).
+  - The `test_case_assets.py` checks parse the STLs and check mesh topology;
+    they do not slice or print the case.
+- Python AST parse: **PASS** (21 Python files).
 - JSON parse: **PASS** (`hacs.json`, `manifest.json`, and translations).
 - Manual HACS layout check: **PASS** for one integration directory, manifest
   keys, `hacs.json` name, and a valid PNG brand icon. This is not an official
@@ -24,6 +27,27 @@ repository. It does not upgrade user reports to independent observations.
 - Tracked-file scan: no high-risk token pattern, archive, database, log, or
   production-YAML path was found. The reference YAML uses `!secret` references
   only.
+
+## Case asset validation (2026-10-21)
+
+Three owner-provided STL files were imported into `Case - TZM1026/`:
+`Case.STL`, `Cover 1.STL`, and `Cover 2.STL`.
+
+- Binary STL structure: **PASS**. Each 80-byte header is followed by a
+  little-endian triangle count and 50-byte records; file sizes match the
+  declared counts (1,408 / 780 / 844 triangles).
+- Vertex bounds and finite values: **PASS**.
+- Facet normals: **PASS** (all non-zero).
+- Mesh topology: **PASS**. Vertex-welded edges occur exactly twice; no
+  boundary or non-manifold edges and no degenerate triangles at 1e-6
+  coordinate rounding.
+- Editable CAD source: **NOT FOUND** in the repository, `D:\Workspace`, or the
+  common user directories searched.
+- Print, slicer, dimensional-fit, tolerance, and hardware-assembly tests:
+  **NOT RUN**.
+
+The STL header text begins with `solid`, but the files are binary, not ASCII.
+See `Case - TZM1026/README.md` for hashes, extents, and file roles.
 
 ## ESPHome validation (2026.9.1)
 
@@ -54,23 +78,33 @@ range.
   warnings, retained rather than silently changing production-derived
   behavior.
 
-## Manual provenance checks (2026-10-20)
+## Manual provenance checks (2026-10-21)
 
-- `ACK_*` name/value overlap with `dvb6666/esphome-components` documented. No
-  identifiers were renamed and no behavior was changed; the residual
-  name-level uncertainty remains.
-- The unverified `TM1026FingerprintCore` comment was replaced with behavior-only
-  text. The match path was not changed.
-- ESPHome Python codegen was compared with sampled upstream files from
-  ESPHome 2026.9.1 and 2024.12.0. A standard three-line ESPHome registration
-  sequence is shared with upstream components; no substantial unique copied
-  expression was identified in that limited comparison. The repository does
-  not pin an ESPHome revision.
+- `ACK_*` name/value overlap with `dvb6666/esphome-components` documented. The
+  exact 11 bare names/values match, declaration order differs, and no matching
+  comments or substantial implementation expression were found. The longest
+  exact token overlaps were generic C++ constructs (14-15 tokens). The origin
+  and legal significance of the names remain unresolved; no identifiers were
+  renamed and no behavior was changed.
+- The old `TM1026FingerprintCore` comment is preserved as historical evidence
+  in `docs/provenance.md`. It describes `MATCH_1TON` behavior relative to that
+  library. No source, include, symbol, dependency, or license was found; a
+  local ZIP search found only the old comment. The match path was not changed.
+  This remains a publication blocker until the source/license question is
+  cleared or legally reviewed.
+- ESPHome Python codegen was compared with ESPHome 2026.9.1 and 2024.12.0. The
+  exact three-line `new_Pvariable` / `register_component` /
+  `register_uart_device` sequence appears in 30 upstream 2026.9.1 components;
+  it is standard MIT-licensed framework boilerplate. The repository does not
+  pin an ESPHome revision. ESPHome's C++ runtime is GPL-3.0; no runtime source
+  is vendored, but the compiled-firmware licensing question was not assessed.
 - `THIRD_PARTY_NOTICES.md` records the root-license scope, the standard
-  ESPHome Python pattern, and the ACK name-level overlap. It is a provenance
-  record, not a legal opinion.
-- The MIT license applies to project-owned code and documentation only; see
-  `LICENSE` and `docs/provenance.md`.
+  ESPHome Python pattern, the ACK name-level overlap, the historical library
+  reference, and the case-file ownership question. It is a provenance record,
+  not a legal opinion.
+- The MIT license applies to project-owned code and documentation only; the
+  case STLs require owner confirmation. See `LICENSE`,
+  `docs/provenance.md`, and `docs/release-decision.md`.
 
 ## Not run
 
@@ -85,6 +119,8 @@ range.
   execution tests.
 - **Minimum Home Assistant version:** not established. No HA runtime matrix or
   compatibility run was available, so no minimum is declared.
+- **Case print/fit:** no slicer, print, dimensional-fit, tolerance, or
+  hardware-assembly test was run. Mesh topology is not a printability result.
 
 ## User-reported hardware result (Wave 5C)
 
@@ -133,24 +169,29 @@ configuration and has not been observed on hardware.
 
 - Project-owned code and documentation are licensed under the MIT License;
   see the root `LICENSE`. Third-party dependencies and ESPHome runtime code
-  are not relicensed.
+  are not relicensed. The case STLs require owner confirmation and are not
+  automatically covered by the root MIT notice.
 - The 11 bare `ACK_*` names/values overlap with `dvb6666/esphome-components`
-  (GPL-3.0). No matching comments or substantial expression were found; the
-  origin remains unresolved and the identifiers were not renamed.
-- The earlier `TM1026FingerprintCore` mention was comment-only. No source,
-  author, or license was found; it was not a build dependency.
-- ESPHome codegen uses standard framework APIs. A sampled comparison against
-  ESPHome 2026.9.1 and 2024.12.0 found the standard `new_Pvariable` /
-  `register_component` / `register_uart_device` registration sequence, but no
-  substantial unique copied expression. This is not an exhaustive similarity
-  audit. `THIRD_PARTY_NOTICES.md` records the upstream MIT text for prudence
-  and does not claim that the component as a whole originates from ESPHome.
+  (GPL-3.0). No matching comments or substantial implementation expression
+  were found; the origin and legal significance remain unresolved and the
+  identifiers were not renamed.
+- The earlier `TM1026FingerprintCore` mention described `MATCH_1TON` behavior
+  relative to that library. No source, author, or license was found; it was not
+  a build dependency. It remains a publication blocker pending source/license
+  clearance or legal review.
+- ESPHome codegen uses standard framework APIs. The exact three-line
+  `new_Pvariable` / `register_component` / `register_uart_device` sequence
+  appears in 30 upstream 2026.9.1 components and is standard MIT-licensed
+  boilerplate. `THIRD_PARTY_NOTICES.md` records the upstream MIT text for
+  prudence and does not claim that the component as a whole originates from
+  ESPHome. ESPHome's C++ runtime is GPL-3.0; compiled-firmware licensing was
+  not assessed.
 - `manifest.json` previously used placeholder `github.com/local` URLs; this
   repository updates only `documentation`, `issue_tracker`, and `codeowners`
   to the real target. The integration domain and version
   (`tzm1026_manager`, `1.2.0`) are unchanged.
-- The repository remains private and pre-release. See `docs/provenance.md` for
-  the full record and limitations.
+- The repository remains private and pre-release. See `docs/provenance.md` and
+  `docs/release-decision.md` for the full record and limitations.
 
 ## Repository preparation changes
 
@@ -173,3 +214,8 @@ configuration and has not been observed on hardware.
 - Added manager tests for unavailable/unknown sensor states and finger ID `0`,
   plus a static C++ protocol-contract test. No integration business logic,
   UART protocol, entity IDs, storage schema, or version was changed.
+- Imported the owner-provided `Case - TZM1026/` STL files, added a case README,
+  and added binary-STL structure/topology tests. No print or dimensional-fit
+  validation was performed.
+- Added `docs/release-decision.md` with the final dispositions and release
+  options. No tag, release, visibility change, or protocol change was made.

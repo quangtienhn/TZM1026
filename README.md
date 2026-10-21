@@ -24,6 +24,7 @@ ESPHome component that talks to the module over UART.
 | `esphome/components/tzm1026/` | ESPHome external component (manual install, separate from HACS) |
 | `esphome/examples/` | Example ESPHome YAML (not production config) |
 | `device-config/tzm1026-v1-reference.yaml` | Sanitized reference device YAML; secrets are `!secret` references |
+| `Case - TZM1026/` | Owner-provided STL case files and their validation/ownership notes |
 | `docs/` | Event contract, enrollment-refresh decision, install/verification notes |
 | `tests/` | Stdlib-only offline regression tests |
 
@@ -112,16 +113,19 @@ From the repository root:
 python -B -m unittest discover -s tests -t .
 ```
 
-Expected: **71 tests pass**. The suite needs no Home Assistant, ESPHome,
+Expected: **75 tests pass**. The suite needs no Home Assistant, ESPHome,
 hardware, or network. Protocol-contract tests read C++ source text; they do not
-execute the component.
+execute the component. Case tests parse STL structure only; they do not slice
+or print.
 
 ## Verification and limitations
 
-- Offline unit tests: **71/71 pass**.
+- Offline unit tests: **75/75 pass**.
 - ESPHome 2026.9.1: `esphome config` and compile **PASS** for both the
   sanitized reference and the basic example; firmware artifacts were generated
   in separate temporary builds.
+- Case STLs: binary format, triangle counts, finite vertices, closed manifold
+  meshes **PASS**; no print or dimensional-fit test.
 - HACS/hassfest validation: **NOT RUN**.
 - HAOS/hardware: **user-reported PASS** for Wave 5C; not independently
   observed.
@@ -158,11 +162,18 @@ The scope, known third-party context, and the standard ESPHome Python
 registration pattern are recorded in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-The provenance evidence, the unresolved `ACK_*` name-level question, and the
-limits of the audit are documented in [docs/provenance.md](docs/provenance.md).
-The repository remains pre-release and private; no public-release claim is
-made. Repository-level GitHub license detection is not a legal determination
-that every file or identifier is MIT-licensed.
+The provenance evidence, the unresolved `ACK_*` name-level question, the
+historical `TM1026FingerprintCore` reference, and the limits of the audit are
+documented in [docs/provenance.md](docs/provenance.md). The current release
+options and the remaining legal/provenance blockers are in
+[docs/release-decision.md](docs/release-decision.md). The repository remains
+pre-release and private; no public-release claim is made. Repository-level
+GitHub license detection is not a legal determination that every file or
+identifier is MIT-licensed.
+
+The case STLs are owner-provided and have no separate license confirmation; see
+`Case - TZM1026/README.md`. They are not covered by the MIT statement unless
+the owner confirms that scope.
 
 ## Repository layout
 
@@ -175,12 +186,18 @@ that every file or identifier is MIT-licensed.
 │   └── examples/                        # Example YAML
 ├── device-config/
 │   └── tzm1026-v1-reference.yaml        # Sanitized reference only
+├── Case - TZM1026/
+│   ├── Case.STL                         # Owner-provided main case
+│   ├── Cover 1.STL                      # Owner-provided cover variant
+│   ├── Cover 2.STL                      # Owner-provided cover variant
+│   └── README.md                        # File roles, validation, license status
 ├── docs/
 │   ├── event-contract.md
 │   ├── wave5b-enrollment-refresh.md
 │   ├── INSTALL.md
 │   ├── privacy.md
 │   ├── provenance.md
+│   ├── release-decision.md
 │   └── verification.md
 ├── tests/
 ├── hacs.json
@@ -201,10 +218,12 @@ ESPHome `tzm1026`. HACS chỉ cài thư mục `custom_components/tzm1026_manager
 component ESPHome và YAML mẫu phải cài thủ công. Không có YAML sản xuất chứa
 secret trong kho — chỉ có bản tham khảo đã thay bằng `!secret`.
 
-Trạng thái: 71/71 unit test offline đạt; cấu hình ESPHome 2026.9.1 đã qua
+Trạng thái: 75/75 unit test offline đạt; cấu hình ESPHome 2026.9.1 đã qua
 `esphome config` và compile trong build tạm (xem `docs/verification.md`). Người
 dùng đã xác nhận cấu hình Wave 5C chạy tốt trên thiết bị/HAOS (không phải
-quan sát trực tiếp). Mã nguồn và tài liệu thuộc dự án dùng giấy phép MIT
+quan sát trực tiếp). Bộ vỏ STL do chủ dự án cung cấp đã được kiểm tra cấu trúc
+mesh, nhưng chưa có xác nhận giấy phép/quyền sở hữu riêng và chưa kiểm tra in
+hoặc độ vừa khít. Mã nguồn và tài liệu thuộc dự án dùng giấy phép MIT
 (xem `LICENSE` và `THIRD_PARTY_NOTICES.md`); các dependency bên thứ ba giữ
 giấy phép riêng. Kho vẫn ở trạng thái pre-release/private; xem
-`docs/provenance.md`.
+`docs/provenance.md` và `docs/release-decision.md`.

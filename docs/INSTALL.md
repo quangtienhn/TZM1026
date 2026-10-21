@@ -8,11 +8,12 @@ Tài liệu này dành cho bản repository (không phải gói ZIP phát hành)
 - `device-config/tzm1026-v1-reference.yaml` — YAML tham khảo, secret đã thay
   bằng `!secret`.
 
-> Trạng thái: 71/71 unit test offline đạt. Cấu hình ESPHome tham khảo và ví dụ
+> Trạng thái: 75/75 unit test offline đạt. Cấu hình ESPHome tham khảo và ví dụ
 > cơ bản đã qua `esphome config` và compile với ESPHome 2026.9.1 trong build
 > tạm. HACS/hassfest chưa chạy. Người dùng đã xác nhận cấu hình Wave 5C chạy
 > tốt trên thiết bị/HAOS; đây là kết quả do người dùng báo cáo, không phải quan
-> sát trực tiếp của repo.
+> sát trực tiếp của repo. Bộ vỏ STL đã được kiểm tra cấu trúc mesh, nhưng chưa
+> kiểm tra in/độ vừa khít và chưa xác nhận giấy phép riêng.
 
 ## 1. Backup trước khi thay
 
@@ -106,11 +107,13 @@ Không copy YAML tham khảo mà không đọc header và không kiểm tra pin/
 
 ## 8. Kiểm chứng
 
-- Unit test offline: `python -B -m unittest discover -s tests -t .` → 71/71.
+- Unit test offline: `python -B -m unittest discover -s tests -t .` → 75/75.
 - `esphome config` với ESPHome 2026.9.1: **PASS** cho reference và ví dụ cơ bản
   (sau khi sửa pin C3 trong ví dụ).
 - ESPHome compile: **PASS** cho reference và ví dụ cơ bản trong build tạm;
   chi tiết artifact/usage ở `docs/verification.md`.
+- Case STL: cấu trúc binary, triangle count, vertex hữu hạn, mesh kín/manifold
+  **PASS**; chưa in hoặc kiểm tra độ vừa khít.
 - HACS/hassfest: **NOT RUN**.
 - Hardware/HAOS: **người dùng xác nhận PASS** cho Wave 5C.
 
