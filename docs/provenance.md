@@ -131,7 +131,8 @@ resolve the question if copied expression or structure exists.
 
 ## 5. `TM1026FingerprintCore` reference
 
-An earlier comment in `tzm1026.cpp` referred to an Arduino library named
+An earlier comment, found in the ignored `tzm1026.zip` copy at
+`tzm1026.cpp:484`, referred to an Arduino library named
 `TM1026FingerprintCore`. The key lines were:
 
 ```text
@@ -223,10 +224,9 @@ The same exact contiguous sequence appears in 30 components in ESPHome
 2026.9.1, for example `components/daly_bms/__init__.py:39-41` and
 `components/gps/__init__.py:98-100`. This is standard framework boilerplate,
 not a unique copied expression. The comparison did not identify a broader
-copied codegen block: the callback loop in `tzm1026/__init__.py` differs from
-the `automation.CallbackAutomation` pattern used by the sampled 2026.9.1
-component. The comparison is limited and is not an exhaustive similarity
-audit.
+copied codegen block in the sampled files; the project's schema, action
+registration, and callback code are project-specific. The comparison is
+limited and is not an exhaustive similarity audit.
 
 Because the exact standard sequence is present, `THIRD_PARTY_NOTICES.md`
 reproduces the applicable ESPHome MIT text for prudence. That notice is not a

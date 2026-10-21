@@ -95,10 +95,10 @@ copied-expression question.
 
 ## `TM1026FingerprintCore`
 
-An earlier source comment referred to a library named
-`TM1026FingerprintCore` and described the `MATCH_1TON` behavior relative to
-that library. The comment is evidence of possible behavioral provenance; it is
-not proof that library source was copied.
+An earlier source comment, found in the ignored `tzm1026.zip` copy, referred
+to a library named `TM1026FingerprintCore` and described the `MATCH_1TON`
+behavior relative to that library. The comment is evidence of possible
+behavioral provenance; it is not proof that library source was copied.
 
 No source, author, version, or license for that library was found. No include,
 symbol, build dependency, or local library was found in the tracked tree or
