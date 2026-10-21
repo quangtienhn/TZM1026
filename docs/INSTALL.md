@@ -12,8 +12,9 @@ Tài liệu này dành cho bản repository (không phải gói ZIP phát hành)
 > cơ bản đã qua `esphome config` và compile với ESPHome 2026.9.1 trong build
 > tạm. HACS/hassfest chưa chạy. Người dùng đã xác nhận cấu hình Wave 5C chạy
 > tốt trên thiết bị/HAOS; đây là kết quả do người dùng báo cáo, không phải quan
-> sát trực tiếp của repo. Bộ vỏ STL đã được kiểm tra cấu trúc mesh, nhưng chưa
-> kiểm tra in/độ vừa khít và chưa xác nhận giấy phép riêng.
+> sát trực tiếp của repo. Bộ vỏ STL do chủ dự án thiết kế; chủ dự án xác nhận
+> đã in 3D và lắp thành công (báo cáo của chủ dự án, không phải kiểm tra độc
+> lập). Ba file STL nằm trong phạm vi giấy phép MIT của dự án.
 
 ## 1. Backup trước khi thay
 
@@ -113,7 +114,9 @@ Không copy YAML tham khảo mà không đọc header và không kiểm tra pin/
 - ESPHome compile: **PASS** cho reference và ví dụ cơ bản trong build tạm;
   chi tiết artifact/usage ở `docs/verification.md`.
 - Case STL: cấu trúc binary, triangle count, vertex hữu hạn, mesh kín/manifold
-  **PASS**; chưa in hoặc kiểm tra độ vừa khít.
+  **PASS**; chủ dự án xác nhận đã in 3D và lắp thành công (báo cáo của
+  chủ dự án, không phải kiểm tra độc lập). Ba file STL nằm trong phạm vi giấy
+  phép MIT của dự án.
 - HACS/hassfest: **NOT RUN**.
 - Hardware/HAOS: **người dùng xác nhận PASS** cho Wave 5C.
 

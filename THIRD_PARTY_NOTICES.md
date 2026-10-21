@@ -5,27 +5,41 @@ and documentation**. It does not relicense third-party material and is not a
 legal determination that every file or identifier in the repository is owned
 by this project. See [docs/provenance.md](docs/provenance.md) for the evidence
 and limitations, and [docs/release-decision.md](docs/release-decision.md) for
-the current release options.
+the final source-publication decision.
 
-## Intended scope
+## Intended MIT scope
 
-The intended MIT scope is the Home Assistant integration, the project-owned
-ESPHome component source and Python codegen, the examples, the sanitized
-reference YAML, the tests, the documentation, and the original brand icon. It
-does not include third-party dependencies, ESPHome runtime code, or
-owner-provided case files whose ownership and license have not been confirmed.
+The intended MIT scope is:
+
+- the Home Assistant integration under `custom_components/tzm1026_manager/`;
+- the project-owned ESPHome component source and Python codegen under
+  `esphome/components/tzm1026/`;
+- the examples, sanitized reference YAML, tests, documentation, and original
+  brand icon created for this project;
+- the three owner-created STL files in `Case - TZM1026/`.
+
+The owner confirms that the three STL files are the owner's own design and has
+included them in this project's MIT scope. This does not relicense ESPHome
+runtime code, Home Assistant, transitive dependencies, or any other
+third-party material.
 
 ## Not bundled
 
 - **ESPHome** is used as the component framework. Its C++/runtime code
   (`.c`, `.cpp`, `.h`, `.hpp`, `.tcc`, and `.ino` files) is GPL-3.0; its Python
   codebase and other parts are MIT. No ESPHome runtime source is vendored in
-  this repository. The component uses public ESPHome APIs at build time. The
-  license status of a firmware image compiled with the GPL-3.0 runtime has not
-  been assessed; that is a legal question.
+  this repository. The component uses public ESPHome APIs at build time.
 - **Home Assistant** is used as the integration host. It is licensed under
   Apache-2.0 and is not bundled here.
 - Other transitive dependencies remain under their own licenses.
+
+The precise unresolved ESPHome question concerns **redistribution of a
+compiled firmware image** that combines the project component with ESPHome's
+GPL-3.0 runtime: whether that image is a combined or derivative work requiring
+GPL-3.0 compliance for the image, and what source/notice obligations apply.
+That is separate from publishing this source repository, which does not
+distribute firmware. No claim is made that compilation alone proves
+infringement or compatibility.
 
 ## Standard ESPHome Python registration pattern
 
@@ -46,9 +60,10 @@ a unique copied expression. The comparison was sampled, not an exhaustive
 similarity audit.
 
 To avoid ambiguity about the standard, MIT-licensed upstream pattern, the
-applicable ESPHome MIT text is reproduced below. This is not a claim that the
-TZM1026 component as a whole originates from ESPHome, and it is not a legal
-conclusion that attribution is mandatory.
+applicable ESPHome MIT text is reproduced below. This attribution is limited
+to that standard registration pattern. It is not a claim that the TZM1026
+component as a whole originates from ESPHome, and it is not a legal conclusion
+that attribution is mandatory.
 
 ```text
 MIT License
@@ -87,40 +102,56 @@ tokens (`while (this->available()) this->read();`); no substantial matching
 implementation expression was identified. A similar generic status-name switch
 exists in the unlicensed `pangcrd/arduino-TM1026M-lib` project.
 
-This is a name-level provenance question, not proof of copying. The origin of
-the exact identifier set remains unresolved, and whether the selection and
-spelling of 11 short names is legally substantial is a legal question. The
+The exact name/value overlap is not proof of copying, and it is not proof of
+independent authorship. No evidence beyond the 11 names and their protocol
+values was found to support source-expression copying. Whether the selection
+and spelling of 11 short names is legally substantial is a legal question. The
 identifiers were not renamed, and renaming alone would not resolve any
-copied-expression question.
+copied-expression question. This is recorded as a **documentable residual
+uncertainty**; legal review is a risk-management choice, not an automatic
+blocker absent evidence of copied expression.
 
 ## `TM1026FingerprintCore`
 
 An earlier source comment, found in the ignored `tzm1026.zip` copy, referred
 to a library named `TM1026FingerprintCore` and described the `MATCH_1TON`
-behavior relative to that library. The comment is evidence of possible
-behavioral provenance; it is not proof that library source was copied.
+behavior relative to that library. It is a **historical behavioral reference**,
+not an incorporated source file or build dependency.
 
 No source, author, version, or license for that library was found. No include,
 symbol, build dependency, or local library was found in the tracked tree or
 ignored working copies. A search of the ignored ZIP archives found only the old
-comment in `tzm1026.zip`; it did not contain the library. The comment was
-replaced with behavior-only text, and the historical reference is preserved in
-[docs/provenance.md](docs/provenance.md). This repository does not conclude that
-the library never existed or that it had no influence.
+comment in `tzm1026.zip`; it did not contain the library. No substantial copied
+C++ expression was identified in the bounded comparison. Similar Q3/non-zero-ID
+behavior appears in other public TM1026 implementations.
 
-## Owner-provided case files
+The available evidence therefore supports a historical behavioral reference,
+not incorporation of third-party source. It does not prove copying and does not
+prove independent authorship. The original library's identity and license
+could not be verified; this document does not conclude that the library never
+existed or that it had no influence. This is a **documentable residual
+uncertainty**, not a publication blocker, unless new concrete evidence of
+incorporated source is discovered.
 
-`Case - TZM1026/` contains three STL files supplied by the project owner. No
-separate license file or written license statement for the case design was
-found. The root MIT notice does not by itself establish that these design files
-are owned by the project or licensed under MIT. Owner confirmation is required
-before any public release.
+## Owner-created case files
+
+`Case - TZM1026/` contains three STL files that the owner confirms are the
+owner's own design. The owner reports that the design was 3D-printed and
+successfully assembled. That physical validation is owner-reported, not an
+independently witnessed test. The separate mesh checks are documented in
+`Case - TZM1026/README.md` and `docs/verification.md`.
+
+The three owner-created STLs are included in the intended MIT scope. No
+printer, material, slicer, orientation, tolerance, or test-condition details
+were supplied, and none are invented here.
 
 ## No legal opinion
 
-This notice is a provenance record, not legal advice. External legal review is
-still required before any public release to assess the ACK name-level overlap,
-the historical `TM1026FingerprintCore` reference, the standard ESPHome pattern
-and notice question, the GPL-3.0 runtime/compiled-firmware question, the scope
-of the root MIT grant, the case-file ownership/license, AI-assisted authorship,
-and the copyright-holder identity.
+This notice is a provenance record, not legal advice and not a claim of legal
+certainty. The source repository can be considered for public release with the
+scope and notices above. The remaining legal question concerns redistribution
+of compiled firmware combining the project component with ESPHome's GPL-3.0
+runtime; that question affects firmware distribution, not publication of this
+source repository. Legal review is a risk-management choice for that
+distribution question and for the residual ACK and historical-reference
+uncertainties.

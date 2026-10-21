@@ -17,16 +17,23 @@ number is a manifest value, not evidence of a published release.
 - Removed obsolete "once the repository exists" wording from the HACS
   instructions.
 - Added HACS brand asset under `custom_components/tzm1026_manager/brand/`.
-- Added `docs/release-decision.md` with the final provenance dispositions and
-  two public-release options.
+- Added `docs/release-decision.md` with the final dispositions and the
+  source-publication decision.
 - Preserved the historical `TM1026FingerprintCore` comment as evidence and
-  corrected the record to state that it describes possible behavioral
-  provenance; no library source or license was found.
+  recorded it as a historical behavioral reference with no source, include,
+  symbol, dependency, or copied C++ expression found; final disposition is a
+  documentable residual uncertainty.
 - Clarified that ESPHome's Python codegen is MIT-licensed framework boilerplate
-  but its C++ runtime is GPL-3.0; compiled-firmware licensing was not assessed.
-- Added the owner-provided `Case - TZM1026/` STL files and case README.
-- Added binary-STL structure/topology tests. No print or dimensional-fit test
-  was performed.
+  but its C++ runtime is GPL-3.0; source publication is separate from compiled
+  firmware distribution.
+- Added the owner-created `Case - TZM1026/` STL files and case README. The owner
+  confirms personal design and successful 3D printing and assembly; this is
+  owner-reported, not an independent test.
+- Added binary-STL structure/topology tests. No independent print or
+  dimensional-fit test was performed.
+- Recorded the owner-created STLs in the MIT scope and set the final
+  source-publication disposition to **READY TO CONSIDER PUBLICATION**. No
+  protocol or runtime behavior was changed.
 
 ### Examples and tests
 
@@ -45,8 +52,8 @@ number is a manifest value, not evidence of a published release.
 
 - Added the root MIT `LICENSE` for project-owned code and documentation.
 - Added `docs/provenance.md` and updated verification documentation.
-- Replaced the unverified `TM1026FingerprintCore` comment with behavior-only
-  text; runtime behavior was not changed.
+- Replaced the old `TM1026FingerprintCore` comment with behavior-only text;
+  runtime behavior was not changed.
 
 ## Manifest baseline `1.2.0`
 

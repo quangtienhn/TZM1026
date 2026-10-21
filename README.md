@@ -3,16 +3,20 @@
 Home Assistant custom integration for TZM1026 fingerprint modules, plus the
 ESPHome component that talks to the module over UART.
 
-> **Status: pre-release / private repository.** The repository is not ready
-> for public release. Provenance and licensing are documented in
-> [docs/provenance.md](docs/provenance.md); project-owned code and
-> documentation are MIT-licensed (see [LICENSE](LICENSE)). Third-party
-> dependencies keep their own licenses.
+> **Status: pre-release / private repository.** The repository has not been
+> published. The source-publication disposition is **READY TO CONSIDER
+> PUBLICATION** under the documented MIT scope; see
+> [docs/release-decision.md](docs/release-decision.md). The repository remains
+> private. Project-owned code, documentation, and the owner-created STL case
+> files are MIT-licensed; third-party dependencies keep their own licenses.
+> HACS/hassfest and independent hardware/UART validation remain unrun.
 >
-> The Wave 5C configuration was flashed by the user and reported working in
-> HAOS (enrollment, record/assignment, panel refresh, event/status dedupe).
-> That is a **user-reported hardware result**, not an independent observation
-> by this repository's tooling. The sanitized reference configuration and the
+> The owner confirms the case design was 3D-printed and assembled successfully.
+> That is **owner-reported**, not an independently witnessed test. The Wave 5C
+> configuration was flashed by the user and reported working in HAOS
+> (enrollment, record/assignment, panel refresh, event/status dedupe). That is
+> also a **user-reported hardware result**, not an independent observation by
+> this repository's tooling. The sanitized reference configuration and the
 > basic example pass `esphome config` and compile with ESPHome 2026.9.1 in
 > temporary builds. See `docs/verification.md`.
 
@@ -24,8 +28,8 @@ ESPHome component that talks to the module over UART.
 | `esphome/components/tzm1026/` | ESPHome external component (manual install, separate from HACS) |
 | `esphome/examples/` | Example ESPHome YAML (not production config) |
 | `device-config/tzm1026-v1-reference.yaml` | Sanitized reference device YAML; secrets are `!secret` references |
-| `Case - TZM1026/` | Owner-provided STL case files and their validation/ownership notes |
-| `docs/` | Event contract, enrollment-refresh decision, install/verification notes |
+| `Case - TZM1026/` | Owner-designed STL case files; MIT-licensed with project-owned material; owner reports successful print/assembly |
+| `docs/` | Event contract, enrollment-refresh, install, provenance, release decision, verification |
 | `tests/` | Stdlib-only offline regression tests |
 
 The production device YAML (`tzm1026-v1.yaml`) is **not** part of this
@@ -116,7 +120,8 @@ python -B -m unittest discover -s tests -t .
 Expected: **75 tests pass**. The suite needs no Home Assistant, ESPHome,
 hardware, or network. Protocol-contract tests read C++ source text; they do not
 execute the component. Case tests parse STL structure only; they do not slice
-or print.
+or print. The owner reports successful 3D printing and assembly (owner-reported,
+not independently witnessed).
 
 ## Verification and limitations
 
@@ -125,7 +130,8 @@ or print.
   sanitized reference and the basic example; firmware artifacts were generated
   in separate temporary builds.
 - Case STLs: binary format, triangle counts, finite vertices, closed manifold
-  meshes **PASS**; no print or dimensional-fit test.
+  meshes **PASS**; owner reports successful 3D printing and assembly
+  (owner-reported, not independently witnessed).
 - HACS/hassfest validation: **NOT RUN**.
 - HAOS/hardware: **user-reported PASS** for Wave 5C; not independently
   observed.
@@ -155,25 +161,31 @@ Security reporting guidance and scope are in [SECURITY.md](SECURITY.md).
 
 ## Licensing / provenance
 
-Project-owned code and documentation in this repository are licensed under
-the MIT License; see [LICENSE](LICENSE). This does not relicense third-party
-dependencies, ESPHome runtime code, or any material not owned by the project.
-The scope, known third-party context, and the standard ESPHome Python
-registration pattern are recorded in
+Project-owned code, documentation, and the three owner-created STLs are
+licensed under the MIT License; see [LICENSE](LICENSE). The owner confirms the
+STLs are the owner's own design and reports successful 3D printing and
+assembly; that physical result is owner-reported, not independently witnessed.
+The MIT grant does not relicense ESPHome runtime code, Home Assistant,
+dependencies, or any other third-party material. The scope, standard ESPHome
+Python registration pattern, ACK name-level overlap, and historical
+`TM1026FingerprintCore` reference are recorded in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-The provenance evidence, the unresolved `ACK_*` name-level question, the
-historical `TM1026FingerprintCore` reference, and the limits of the audit are
-documented in [docs/provenance.md](docs/provenance.md). The current release
-options and the remaining legal/provenance blockers are in
-[docs/release-decision.md](docs/release-decision.md). The repository remains
-pre-release and private; no public-release claim is made. Repository-level
-GitHub license detection is not a legal determination that every file or
-identifier is MIT-licensed.
+The provenance evidence and the limits of the audit are in
+[docs/provenance.md](docs/provenance.md). The ACK overlap is not proof of
+copying and not proof of independent authorship; the historical
+`TM1026FingerprintCore` reference is a documentable residual uncertainty, not
+an incorporated source file or build dependency. The source-publication
+decision is **READY TO CONSIDER PUBLICATION** under the documented MIT scope;
+see [docs/release-decision.md](docs/release-decision.md). The repository
+remains private and no public-release claim is made. Repository-level GitHub
+license detection is not a legal determination that every file or identifier
+is MIT-licensed.
 
-The case STLs are owner-provided and have no separate license confirmation; see
-`Case - TZM1026/README.md`. They are not covered by the MIT statement unless
-the owner confirms that scope.
+Compiled firmware distribution is a separate question: this repository does
+not distribute firmware, and redistribution of an image combining the
+component with ESPHome's GPL-3.0 runtime requires separate review. No legal
+certainty is claimed.
 
 ## Repository layout
 
@@ -187,10 +199,10 @@ the owner confirms that scope.
 ├── device-config/
 │   └── tzm1026-v1-reference.yaml        # Sanitized reference only
 ├── Case - TZM1026/
-│   ├── Case.STL                         # Owner-provided main case
-│   ├── Cover 1.STL                      # Owner-provided cover variant
-│   ├── Cover 2.STL                      # Owner-provided cover variant
-│   └── README.md                        # File roles, validation, license status
+│   ├── Case.STL                         # Owner-designed main case
+│   ├── Cover 1.STL                      # Owner-designed cover variant
+│   ├── Cover 2.STL                      # Owner-designed cover variant
+│   └── README.md                        # Roles, owner confirmation, validation, MIT scope
 ├── docs/
 │   ├── event-contract.md
 │   ├── wave5b-enrollment-refresh.md
@@ -221,9 +233,11 @@ secret trong kho — chỉ có bản tham khảo đã thay bằng `!secret`.
 Trạng thái: 75/75 unit test offline đạt; cấu hình ESPHome 2026.9.1 đã qua
 `esphome config` và compile trong build tạm (xem `docs/verification.md`). Người
 dùng đã xác nhận cấu hình Wave 5C chạy tốt trên thiết bị/HAOS (không phải
-quan sát trực tiếp). Bộ vỏ STL do chủ dự án cung cấp đã được kiểm tra cấu trúc
-mesh, nhưng chưa có xác nhận giấy phép/quyền sở hữu riêng và chưa kiểm tra in
-hoặc độ vừa khít. Mã nguồn và tài liệu thuộc dự án dùng giấy phép MIT
-(xem `LICENSE` và `THIRD_PARTY_NOTICES.md`); các dependency bên thứ ba giữ
-giấy phép riêng. Kho vẫn ở trạng thái pre-release/private; xem
+quan sát trực tiếp). Bộ vỏ STL do chủ dự án thiết kế; chủ dự án xác nhận đã in
+3D và lắp thành công (báo cáo của chủ dự án, không phải kiểm tra độc lập). Ba
+file STL do chủ dự án tạo nằm trong phạm vi giấy phép MIT của dự án. Mã nguồn
+và tài liệu thuộc dự án dùng giấy phép MIT (xem `LICENSE` và
+`THIRD_PARTY_NOTICES.md`); các dependency bên thứ ba giữ giấy phép riêng. Kho
+vẫn ở trạng thái private; có thể xem xét công bố source theo phạm vi MIT đã ghi,
+trong khi việc phân phối firmware đã biên dịch cần được xem xét riêng. Xem
 `docs/provenance.md` và `docs/release-decision.md`.
