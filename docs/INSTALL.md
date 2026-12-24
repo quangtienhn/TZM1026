@@ -10,7 +10,8 @@ Tài liệu này dành cho bản repository (không phải gói ZIP phát hành)
 
 > Trạng thái: 75/75 unit test offline đạt. Cấu hình ESPHome tham khảo và ví dụ
 > cơ bản đã qua `esphome config` và compile với ESPHome 2026.9.1 trong build
-> tạm. HACS/hassfest chưa chạy. Người dùng đã xác nhận cấu hình Wave 5C chạy
+> tạm. HACS/hassfest chạy trong CI (workflow `Validate`); cài đặt qua HACS
+> vẫn cần repo public mới test được. Người dùng đã xác nhận cấu hình Wave 5C chạy
 > tốt trên thiết bị/HAOS; đây là kết quả do người dùng báo cáo, không phải quan
 > sát trực tiếp của repo. Bộ vỏ STL do chủ dự án thiết kế; chủ dự án xác nhận
 > đã in 3D và lắp thành công (báo cáo của chủ dự án, không phải kiểm tra độc
@@ -36,12 +37,12 @@ Tài liệu này dành cho bản repository (không phải gói ZIP phát hành)
 HACS chỉ cài `custom_components/tzm1026_manager/`. Không cài component ESPHome,
 examples hoặc reference YAML.
 
-Nếu repo để private: tài liệu HACS ghi rõ **chỉ repo GitHub public** mới hoạt
-động với HACS. Repo này đang ở chế độ private, nên muốn test cài qua HACS cần
-một bản public tạm thời hoặc phương thức phân phối khác. Không tự đổi
-visibility khi chưa được duyệt. Brand asset đã có tại
-`custom_components/tzm1026_manager/brand/icon.png`; HACS validation vẫn chưa
-chạy nên chưa có kết luận cài đặt HACS.
+Lưu ý: tài liệu HACS ghi rõ **chỉ repo GitHub public** mới hoạt động với
+HACS, nên chỉ test cài qua HACS được khi repo đã public. Brand asset có tại
+`custom_components/tzm1026_manager/brand/icon.png` (256×256) và
+`icon@2x.png` (512×512). Workflow `Validate` trên GitHub Actions chạy unit
+test, HACS action và hassfest; xem badge trong README để biết kết quả hiện
+tại, đừng mặc định là đã đạt.
 
 ## 3. Cài integration thủ công
 
@@ -117,7 +118,7 @@ Không copy YAML tham khảo mà không đọc header và không kiểm tra pin/
   **PASS**; chủ dự án xác nhận đã in 3D và lắp thành công (báo cáo của
   chủ dự án, không phải kiểm tra độc lập). Ba file STL nằm trong phạm vi giấy
   phép MIT của dự án.
-- HACS/hassfest: **NOT RUN**.
+- HACS/hassfest: chạy trong CI (workflow `Validate`); cài đặt qua HACS cần repo public.
 - Hardware/HAOS: **người dùng xác nhận PASS** cho Wave 5C.
 
 Xem `docs/verification.md` để biết các phần chưa xác minh độc lập.

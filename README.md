@@ -1,15 +1,24 @@
+<p align="center">
+  <img src="custom_components/tzm1026_manager/brand/icon.png" alt="TZM1026 Fingerprint Manager icon" width="128">
+</p>
+
 # TZM1026 Fingerprint Manager
+
+[![Validate](https://github.com/quangtienhn/TZM1026/actions/workflows/validate.yaml/badge.svg)](https://github.com/quangtienhn/TZM1026/actions/workflows/validate.yaml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Home Assistant custom integration for TZM1026 fingerprint modules, plus the
 ESPHome component that talks to the module over UART.
 
-> **Status: pre-release / private repository.** The repository has not been
-> published. The source-publication disposition is **READY TO CONSIDER
-> PUBLICATION** under the documented MIT scope; see
-> [docs/release-decision.md](docs/release-decision.md). The repository remains
-> private. Project-owned code, documentation, and the owner-created STL case
-> files are MIT-licensed; third-party dependencies keep their own licenses.
-> HACS/hassfest and independent hardware/UART validation remain unrun.
+> **Status: pre-release.** No GitHub release or tag has been published yet;
+> the manifest version is `1.2.0`. The source-publication disposition is
+> **READY TO CONSIDER PUBLICATION** under the documented MIT scope; see
+> [docs/release-decision.md](docs/release-decision.md). Project-owned code,
+> documentation, and the owner-created STL case files are MIT-licensed;
+> third-party dependencies keep their own licenses. Hassfest and the offline
+> tests run in CI (see the Validate badge); HACS validation, a HACS
+> installation test, and independent hardware/UART validation remain unrun
+> until the repository is public.
 >
 > The owner confirms the case design was 3D-printed and assembled successfully.
 > That is **owner-reported**, not an independently witnessed test. The Wave 5C
@@ -51,12 +60,15 @@ HACS installs only `custom_components/tzm1026_manager/`. It does **not**
 install the ESPHome component, the examples, or the reference YAML.
 
 **HACS installation is not tested yet.** HACS documentation states that only
-**public** GitHub repositories work with HACS. This repository is private, so
-installation testing requires a public test copy or a different distribution
-method. Do not change repository visibility without explicit approval. A brand
-asset is now present at
-`custom_components/tzm1026_manager/brand/icon.png`; HACS validation has not been
-run.
+**public** GitHub repositories work with HACS, so installation can only be
+tested once this repository is public. Brand assets are present at
+`custom_components/tzm1026_manager/brand/icon.png` (256×256) and
+`icon@2x.png` (512×512). The `Validate` workflow
+(`.github/workflows/validate.yaml`) runs the offline test suite and hassfest
+on every push and pull request; the HACS action job is skipped while the
+repository is private (it can only validate public repositories) and starts
+running automatically once the repository is public. Check the badge above
+for the current result instead of assuming a pass.
 
 No minimum Home Assistant version is declared: none has been verified.
 
@@ -132,7 +144,9 @@ not independently witnessed).
 - Case STLs: binary format, triangle counts, finite vertices, closed manifold
   meshes **PASS**; owner reports successful 3D printing and assembly
   (owner-reported, not independently witnessed).
-- HACS/hassfest validation: **NOT RUN**.
+- Hassfest validation: runs in CI via the `Validate` workflow. HACS action
+  validation and a HACS **installation** test still require the repository
+  to be public.
 - HAOS/hardware: **user-reported PASS** for Wave 5C; not independently
   observed.
 - Lockout: the shipped firmware has no lockout logic; the integration's
@@ -177,8 +191,8 @@ copying and not proof of independent authorship; the historical
 `TM1026FingerprintCore` reference is a documentable residual uncertainty, not
 an incorporated source file or build dependency. The source-publication
 decision is **READY TO CONSIDER PUBLICATION** under the documented MIT scope;
-see [docs/release-decision.md](docs/release-decision.md). The repository
-remains private and no public-release claim is made. Repository-level GitHub
+see [docs/release-decision.md](docs/release-decision.md). No GitHub release
+has been published yet. Repository-level GitHub
 license detection is not a legal determination that every file or identifier
 is MIT-licensed.
 
@@ -192,7 +206,7 @@ certainty is claimed.
 ```text
 .
 ├── custom_components/tzm1026_manager/   # HACS-installed integration only
-│   └── brand/icon.png
+│   └── brand/                           # icon.png (256) + icon@2x.png (512)
 ├── esphome/
 │   ├── components/tzm1026/              # ESPHome component (manual)
 │   └── examples/                        # Example YAML
@@ -212,6 +226,7 @@ certainty is claimed.
 │   ├── release-decision.md
 │   └── verification.md
 ├── tests/
+├── .github/workflows/validate.yaml      # Tests + HACS + hassfest CI
 ├── hacs.json
 ├── CHANGELOG.md
 ├── SECURITY.md
@@ -238,6 +253,6 @@ quan sát trực tiếp). Bộ vỏ STL do chủ dự án thiết kế; chủ d�
 file STL do chủ dự án tạo nằm trong phạm vi giấy phép MIT của dự án. Mã nguồn
 và tài liệu thuộc dự án dùng giấy phép MIT (xem `LICENSE` và
 `THIRD_PARTY_NOTICES.md`); các dependency bên thứ ba giữ giấy phép riêng. Kho
-vẫn ở trạng thái private; có thể xem xét công bố source theo phạm vi MIT đã ghi,
-trong khi việc phân phối firmware đã biên dịch cần được xem xét riêng. Xem
+chưa có GitHub release/tag; có thể xem xét công bố source theo phạm vi MIT đã
+ghi, trong khi việc phân phối firmware đã biên dịch cần được xem xét riêng. Xem
 `docs/provenance.md` và `docs/release-decision.md`.

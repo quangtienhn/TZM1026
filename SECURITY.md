@@ -2,9 +2,9 @@
 
 ## Project status
 
-This repository is a private, pre-release project. There is no public release,
-supported release line, bug bounty, or response-time commitment. The project has
-not had an independent security audit.
+This is a pre-release project. There is no published GitHub release, supported
+release line, bug bounty, or response-time commitment yet. The project has not
+had an independent security audit.
 
 ## Reporting a vulnerability
 

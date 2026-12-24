@@ -1,13 +1,26 @@
 {
   "domain": "tzm1026_manager",
   "name": "TZM1026 Fingerprint Manager",
-  "codeowners": ["@quangtienhn"],
+  "after_dependencies": [
+    "esphome"
+  ],
+  "categories": [
+    "security_safety.locks_access",
+    "diy_makers.boards_hardware"
+  ],
+  "codeowners": [
+    "@quangtienhn"
+  ],
   "config_flow": true,
-  "dependencies": ["http", "frontend", "panel_custom", "websocket_api"],
-  "after_dependencies": ["esphome"],
+  "dependencies": [
+    "http",
+    "frontend",
+    "panel_custom",
+    "websocket_api"
+  ],
   "documentation": "https://github.com/quangtienhn/TZM1026",
-  "issue_tracker": "https://github.com/quangtienhn/TZM1026/issues",
   "iot_class": "local_push",
+  "issue_tracker": "https://github.com/quangtienhn/TZM1026/issues",
   "single_config_entry": true,
   "version": "1.2.0"
 }
