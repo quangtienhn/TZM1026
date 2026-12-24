@@ -11,9 +11,11 @@ number is a manifest value, not evidence of a published release.
 - Replaced the placeholder brand icon with a fingerprint icon
   (`brand/icon.png` 256×256 and `brand/icon@2x.png` 512×512) and added a
   GitHub social-preview image at `docs/assets/social-preview.png`.
-- Added `.github/workflows/validate.yaml`: offline unit tests, HACS action
-  validation, and hassfest on push, pull request, nightly schedule, and
-  manual dispatch.
+- Added `.github/workflows/validate.yaml`: offline unit tests and hassfest
+  on push, pull request, nightly schedule, and manual dispatch; the HACS
+  action job is skipped while the repository is private and runs
+  automatically once it is public. Sorted `manifest.json` keys
+  (domain, name, then alphabetical) as hassfest requires.
 - Added manifest `categories` (`security_safety.locks_access`,
   `diy_makers.boards_hardware`).
 - README now shows the icon and validation/license badges, and the

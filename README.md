@@ -15,9 +15,10 @@ ESPHome component that talks to the module over UART.
 > **READY TO CONSIDER PUBLICATION** under the documented MIT scope; see
 > [docs/release-decision.md](docs/release-decision.md). Project-owned code,
 > documentation, and the owner-created STL case files are MIT-licensed;
-> third-party dependencies keep their own licenses. HACS/hassfest run in CI
-> (see the Validate badge); a HACS installation test and independent
-> hardware/UART validation remain unrun.
+> third-party dependencies keep their own licenses. Hassfest and the offline
+> tests run in CI (see the Validate badge); HACS validation, a HACS
+> installation test, and independent hardware/UART validation remain unrun
+> until the repository is public.
 >
 > The owner confirms the case design was 3D-printed and assembled successfully.
 > That is **owner-reported**, not an independently witnessed test. The Wave 5C
@@ -63,8 +64,10 @@ install the ESPHome component, the examples, or the reference YAML.
 tested once this repository is public. Brand assets are present at
 `custom_components/tzm1026_manager/brand/icon.png` (256×256) and
 `icon@2x.png` (512×512). The `Validate` workflow
-(`.github/workflows/validate.yaml`) runs the offline test suite, the HACS
-action, and hassfest on every push and pull request; check its badge above
+(`.github/workflows/validate.yaml`) runs the offline test suite and hassfest
+on every push and pull request; the HACS action job is skipped while the
+repository is private (it can only validate public repositories) and starts
+running automatically once the repository is public. Check the badge above
 for the current result instead of assuming a pass.
 
 No minimum Home Assistant version is declared: none has been verified.
@@ -141,8 +144,9 @@ not independently witnessed).
 - Case STLs: binary format, triangle counts, finite vertices, closed manifold
   meshes **PASS**; owner reports successful 3D printing and assembly
   (owner-reported, not independently witnessed).
-- HACS/hassfest validation: runs in CI via the `Validate` workflow; a HACS
-  **installation** test still requires the repository to be public.
+- Hassfest validation: runs in CI via the `Validate` workflow. HACS action
+  validation and a HACS **installation** test still require the repository
+  to be public.
 - HAOS/hardware: **user-reported PASS** for Wave 5C; not independently
   observed.
 - Lockout: the shipped firmware has no lockout logic; the integration's
