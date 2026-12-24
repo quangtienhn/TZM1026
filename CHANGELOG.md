@@ -6,6 +6,21 @@ number is a manifest value, not evidence of a published release.
 
 ## Unreleased
 
+### Public-release preparation
+
+- Replaced the placeholder brand icon with a fingerprint icon
+  (`brand/icon.png` 256×256 and `brand/icon@2x.png` 512×512) and added a
+  GitHub social-preview image at `docs/assets/social-preview.png`.
+- Added `.github/workflows/validate.yaml`: offline unit tests, HACS action
+  validation, and hassfest on push, pull request, nightly schedule, and
+  manual dispatch.
+- Added manifest `categories` (`security_safety.locks_access`,
+  `diy_makers.boards_hardware`).
+- README now shows the icon and validation/license badges, and the
+  README/SECURITY/INSTALL status wording no longer assumes a private
+  repository; HACS installation still requires a public repository and
+  remains untested until then.
+
 ### Documentation and release preparation
 
 - Added privacy and data-handling documentation.

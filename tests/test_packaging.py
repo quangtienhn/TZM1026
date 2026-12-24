@@ -41,9 +41,16 @@ class PackagingTest(unittest.TestCase):
             self.assertIn(key, self.manifest)
 
     def test_hacs_brand_icon_present(self):
-        icon = BASE / "brand" / "icon.png"
-        self.assertTrue(icon.is_file(), icon)
-        self.assertEqual(icon.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
+        # Brand spec: icon.png exactly 256x256, icon@2x.png exactly 512x512.
+        for name, size in (("icon.png", 256), ("icon@2x.png", 512)):
+            icon = BASE / "brand" / name
+            self.assertTrue(icon.is_file(), icon)
+            data = icon.read_bytes()
+            self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(data[12:16], b"IHDR")
+            width = int.from_bytes(data[16:20], "big")
+            height = int.from_bytes(data[20:24], "big")
+            self.assertEqual((width, height), (size, size), name)
 
     def test_version_sync(self):
         self.assertEqual(self.manifest["version"], VERSION)
